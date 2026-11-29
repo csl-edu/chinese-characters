@@ -35,6 +35,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;
 
  <section class="card" id="login" hidden>
   <h2>Админ нэвтрэх</h2>
+  <button type="button" class="b" id="lg" style="width:100%;margin-bottom:10px">Google-ээр нэвтрэх</button>
   <form id="lf" class="row"><input id="le" type="email" placeholder="Имэйл" autocomplete="email" required><input id="lp" type="password" placeholder="Нууц үг" autocomplete="current-password" required><button class="b red">Нэвтрэх</button></form>
   <div class="msg" id="lm"></div>
  </section>
@@ -90,6 +91,7 @@ auth.onAuthStateChanged(u=>{
  if(!u.emailVerified){$('#verify').hidden=false;return}
  $('#app').hidden=false;loadPending();loadUsers()});
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#lm').textContent='';try{await auth.signInWithEmailAndPassword($('#le').value.trim(),$('#lp').value)}catch(err){$('#lm').innerHTML=`<span class="bad">Нэвтэрч чадсангүй: ${esc(err.code||err.message)}</span>`}};
+$('#lg').onclick=async()=>{$('#lm').textContent='';const p=new fb.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await auth.signInWithPopup(p)}catch(err){if(err&&err.code!=='auth/popup-closed-by-user')$('#lm').innerHTML=`<span class="bad">Нэвтэрч чадсангүй: ${esc(err.code||err.message)}</span>`}};
 $('#sendV').onclick=async()=>{try{await auth.currentUser.sendEmailVerification();$('#vm').innerHTML='<span class="ok">Илгээлээ. Имэйлээ шалгана уу.</span>'}catch(err){$('#vm').innerHTML=`<span class="bad">${esc(err.code||err.message)}</span>`}};
 
 async function findUid(sid){const s=await db.collection('shortIds').doc(sid).get();return s.exists?s.data().uid:null}
