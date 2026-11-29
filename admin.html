@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<title>Ханз · Админ</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ec,#16140f);--card:light-dark(#fff,#211e17);--ink:light-dark(#1b1813,#efe9dc);--mute:light-dark(#6f685b,#a69d8b);--line:light-dark(#e2dacb,#3a352b);--red:light-dark(#c8102e,#ff5a62);--jade:light-dark(#0f7a5a,#4fd1a5);--soft:light-dark(#f6efe3,#2a261e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Noto Sans",sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:8px 0 4px}h2{font-size:18px;margin:0 0 10px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input{min-height:44px;font:16px system-ui,sans-serif;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.b{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px system-ui,sans-serif;cursor:pointer}
+.b.red{background:var(--red);border-color:var(--red);color:#fff}.b.jade{background:var(--jade);border-color:var(--jade);color:#fff}
+.b:disabled{opacity:.5}
+.mute{color:var(--mute)}.ok{color:var(--jade);font-weight:600}.bad{color:var(--red);font-weight:600}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--mute)}
+.id{font-weight:700;letter-spacing:1px;font-size:17px}
+.scroll{overflow-x:auto}
+.msg{min-height:22px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+ <h1>Ханз цээжлэх · Админ</h1>
+ <div class="row mute" id="who"></div>
+
+ <section class="card" id="login" hidden>
+  <h2>Админ нэвтрэх</h2>
+  <form id="lf" class="row"><input id="le" type="email" placeholder="Имэйл" autocomplete="email" required><input id="lp" type="password" placeholder="Нууц үг" autocomplete="current-password" required><button class="b red">Нэвтрэх</button></form>
+  <div class="msg" id="lm"></div>
+ </section>
+
+ <section class="card" id="verify" hidden>
+  <h2>Имэйлээ баталгаажуулна уу</h2>
+  <p class="mute">Аюулгүй байдлын үүднээс админы имэйл баталгаажсан байх ёстой. Товч дарж ирсэн имэйл дэх холбоосыг нээгээд, энэ хуудсыг дахин ачаална.</p>
+  <button class="b" id="sendV">Баталгаажуулах имэйл илгээх</button><div class="msg" id="vm"></div>
+ </section>
+
+ <div id="app" hidden>
+  <section class="card">
+   <h2>Хэрэглэгч хайх (ID-аар)</h2>
+   <form id="sf" class="row"><input id="sid" inputmode="numeric" placeholder="6 оронтой ID" maxlength="6"><button class="b red">Хайх</button></form>
+   <div id="sres" class="msg"></div>
+  </section>
+
+  <section class="card">
+   <div class="row" style="justify-content:space-between"><h2>Төлбөрийн хүсэлтүүд (хүлээгдэж буй)</h2><button class="b" id="rp">Шинэчлэх</button></div>
+   <div class="scroll"><table><thead><tr><th>ID</th><th>Имэйл</th><th>Багц</th><th>Огноо</th><th></th></tr></thead><tbody id="pend"></tbody></table></div>
+  </section>
+
+  <section class="card">
+   <div class="row" style="justify-content:space-between"><h2>Сүүлд бүртгүүлсэн 50 хэрэглэгч</h2><button class="b" id="ru">Шинэчлэх</button></div>
+   <div class="scroll"><table><thead><tr><th>ID</th><th>Имэйл</th><th>Бүртгүүлсэн</th><th>Эрх</th></tr></thead><tbody id="users"></tbody></table></div>
+  </section>
+
+  <section class="card">
+   <h2>Хичээлийн агуулга байршуулах</h2>
+   <p class="mute">Анх тохируулахдаа нэг удаа хийнэ. Компьютер дээрх <b>content.json</b> файлыг сонгоно (энэ файлыг GitHub руу хуулахгүй).</p>
+   <div class="row"><input type="file" id="cf" accept=".json,application/json"><button class="b red" id="cu">Байршуулах</button></div>
+   <div class="msg" id="cm"></div>
+  </section>
+ </div>
+</main>
+<script>
+{
+const C=window.HANZ_CONFIG||{},P=C.plans||[{days:14,label:'2 долоо хоног'},{days:30,label:'1 сар'}];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>d?`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`:'—';
+const td=v=>v&&v.toDate?v.toDate():null;
+const fb=window.firebase;
+if(!fb||!C.firebase||!C.firebase.apiKey){$('#who').textContent='config.js дотор Firebase тохиргоо хийгдээгүй байна.'}
+else{
+fb.initializeApp(C.firebase);const auth=fb.auth(),db=fb.firestore(),TS=fb.firestore.Timestamp;
+const status=u=>{const d=td(u.paidUntil);return d&&d>new Date()?`<span class="ok">${fmt(d)} хүртэл</span>`:(d?`<span class="bad">${fmt(d)} дууссан</span>`:'<span class="mute">Үнэгүй</span>')};
+auth.onAuthStateChanged(u=>{
+ $('#login').hidden=!!u;$('#app').hidden=true;$('#verify').hidden=true;
+ if(!u){$('#who').textContent='';return}
+ $('#who').innerHTML=`${esc(u.email)} · <button class="b" id="lo">Гарах</button>`;$('#lo').onclick=()=>auth.signOut();
+ if(C.adminEmail&&u.email.toLowerCase()!==C.adminEmail.toLowerCase()){$('#who').insertAdjacentHTML('beforeend',' <span class="bad">Энэ бүртгэл админ биш.</span>');return}
+ if(!u.emailVerified){$('#verify').hidden=false;return}
+ $('#app').hidden=false;loadPending();loadUsers()});
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#lm').textContent='';try{await auth.signInWithEmailAndPassword($('#le').value.trim(),$('#lp').value)}catch(err){$('#lm').innerHTML=`<span class="bad">Нэвтэрч чадсангүй: ${esc(err.code||err.message)}</span>`}};
+$('#sendV').onclick=async()=>{try{await auth.currentUser.sendEmailVerification();$('#vm').innerHTML='<span class="ok">Илгээлээ. Имэйлээ шалгана уу.</span>'}catch(err){$('#vm').innerHTML=`<span class="bad">${esc(err.code||err.message)}</span>`}};
+
+async function findUid(sid){const s=await db.collection('shortIds').doc(sid).get();return s.exists?s.data().uid:null}
+async function extend(uid,days){const ref=db.collection('users').doc(uid);const s=await ref.get();const cur=td(s.data().paidUntil);
+ const base=cur&&cur>new Date()?cur:new Date();const nu=new Date(base.getTime()+days*864e5);
+ await ref.update({paidUntil:TS.fromDate(nu),lastPlan:days,lastUpdated:fb.firestore.FieldValue.serverTimestamp()});return nu}
+async function revoke(uid){await db.collection('users').doc(uid).update({paidUntil:TS.fromDate(new Date()),lastUpdated:fb.firestore.FieldValue.serverTimestamp()})}
+const planBtns=(attr)=>P.map(p=>`<button class="b jade" ${attr} data-days="${p.days}">+${esc(p.label)} (${p.days} хоног)</button>`).join('');
+
+async function showUser(sid){$('#sres').innerHTML='<span class="mute">Хайж байна…</span>';
+ try{const uid=await findUid(sid);if(!uid){$('#sres').innerHTML='<span class="bad">Ийм ID олдсонгүй.</span>';return}
+  const s=await db.collection('users').doc(uid).get();const u=s.data()||{};
+  $('#sres').innerHTML=`<div class="card" style="margin:8px 0 0"><div class="id">ID ${esc(u.shortId)}</div><div>${esc(u.email)}</div><div>Эрх: ${status(u)}</div>
+   <div class="row" style="margin-top:10px">${planBtns(`data-uid="${esc(uid)}" data-sid="${esc(sid)}"`)}
+   <input type="number" min="1" max="3650" placeholder="Хоног" id="cd" style="width:100px"><button class="b" data-uid="${esc(uid)}" data-sid="${esc(sid)}" data-custom="1">+ хоног</button>
+   <button class="b" data-revoke="${esc(uid)}" data-sid="${esc(sid)}">Эрхийг зогсоох</button></div><div class="msg" id="um"></div></div>`}
+ catch(err){$('#sres').innerHTML=`<span class="bad">Алдаа: ${esc(err.code||err.message)}</span>`}}
+$('#sf').onsubmit=e=>{e.preventDefault();const v=$('#sid').value.replace(/\D/g,'');if(v.length===6)showUser(v)};
+$('#sres').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ try{if(b.dataset.revoke){await revoke(b.dataset.revoke);await showUser(b.dataset.sid);return}
+  let days=+b.dataset.days;if(b.dataset.custom)days=+$('#cd').value;if(!days)return;
+  b.disabled=true;const nu=await extend(b.dataset.uid,days);await showUser(b.dataset.sid);$('#um').innerHTML=`<span class="ok">Нээлээ: ${fmt(nu)} хүртэл.</span>`;loadUsers()}
+ catch(err){b.disabled=false;$('#um')&&($('#um').innerHTML=`<span class="bad">Алдаа: ${esc(err.code||err.message)}</span>`)}};
+
+async function loadPending(){const q=await db.collection('payments').where('status','==','pending').get();
+ const rows=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(td(b.createdAt)||0)-(td(a.createdAt)||0));
+ $('#pend').innerHTML=rows.map(r=>{const p=P.find(x=>x.days===r.days);return `<tr><td class="id">${esc(r.shortId)}</td><td>${esc(r.email)}</td><td>${esc(p?p.label:r.days+' хоног')} ${esc(r.price||'')}</td><td>${fmt(td(r.createdAt))}</td>
+  <td class="row"><button class="b jade" data-ok="${esc(r.id)}">Нээх</button><button class="b" data-no="${esc(r.id)}">Татгалзах</button></td></tr>`}).join('')||'<tr><td colspan="5" class="mute">Хүлээгдэж буй хүсэлт алга.</td></tr>';
+ $('#pend').dataset.rows=JSON.stringify(rows.map(r=>({id:r.id,uid:r.uid,days:r.days})))}
+$('#pend').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const rows=JSON.parse($('#pend').dataset.rows||'[]');
+ const id=b.dataset.ok||b.dataset.no;const r=rows.find(x=>x.id===id);if(!r)return;b.disabled=true;
+ try{if(b.dataset.ok){const nu=await extend(r.uid,r.days);await db.collection('payments').doc(id).update({status:'approved',until:TS.fromDate(nu),handledAt:fb.firestore.FieldValue.serverTimestamp()})}
+  else await db.collection('payments').doc(id).update({status:'rejected',handledAt:fb.firestore.FieldValue.serverTimestamp()});
+  loadPending();loadUsers()}catch(err){b.disabled=false;alertMsg(err)}};
+function alertMsg(err){$('#who').insertAdjacentHTML('beforeend',` <span class="bad">Алдаа: ${esc(err.code||err.message)}</span>`)}
+async function loadUsers(){const q=await db.collection('users').orderBy('createdAt','desc').limit(50).get();
+ $('#users').innerHTML=q.docs.map(d=>{const u=d.data();return `<tr><td class="id"><a href="#" data-s="${esc(u.shortId)}">${esc(u.shortId)}</a></td><td>${esc(u.email)}</td><td>${fmt(td(u.createdAt))}</td><td>${status(u)}</td></tr>`}).join('')||'<tr><td colspan="4" class="mute">Хэрэглэгч алга.</td></tr>'}
+$('#users').onclick=e=>{const a=e.target.closest('a[data-s]');if(!a)return;e.preventDefault();$('#sid').value=a.dataset.s;showUser(a.dataset.s);scrollTo({top:0,behavior:'smooth'})};
+$('#rp').onclick=loadPending;$('#ru').onclick=loadUsers;
+$('#cu').onclick=async()=>{const f=$('#cf').files[0];if(!f){$('#cm').innerHTML='<span class="bad">Файлаа сонгоно уу.</span>';return}
+ try{const txt=await f.text();const d=JSON.parse(txt);if(!d.words||!d.drills)throw new Error('content.json биш байна');
+  await db.collection('content').doc('locked').set({json:txt,words:d.words.length,drills:d.drills.length,updated:fb.firestore.FieldValue.serverTimestamp()});
+  $('#cm').innerHTML=`<span class="ok">Байршууллаа: ${d.words.length} үг, ${d.drills.length} өгүүлбэр.</span>`}
+ catch(err){$('#cm').innerHTML=`<span class="bad">Алдаа: ${esc(err.code||err.message)}</span>`}};
+}
+}
+</script>
+</body>
+</html>

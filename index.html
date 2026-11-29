@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Хятад хэлийг анхнаас нь монголоор сур: 450 үг, ханз бичих дасгал, пиньинь, дуудлага, жишээ өгүүлбэр, 280 гаруй дасгал. Утсан дээр апп шиг ажиллана.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ханз цээжлэх — хятад хэл монголоор">
+<meta property="og:description" content="450 үг, ханз бичих, дуудлага, жишээ өгүүлбэр, дасгал. 1-р хичээл үнэгүй.">
+<meta property="og:image" content="icon-512.png">
+<meta property="og:locale" content="mn_MN">
+<meta name="theme-color" content="#c8102e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ханз">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<title>Ханз цээжлэх — хятад хэл монголоор сурах</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans:wght@400;600;700&display=swap">
+<style>
+/* VOICE: calm, encouraging study tool — a practice notebook, not a toy
+   IDEA: the 田字格 practice sheet of a Chinese exercise book, stamped with a red seal
+   PICTURE: the big character in its grid square is the hero of every screen
+   COLOUR and TYPE: paper white, ink black, vermilion seal, jade for "know it"; Noto Serif SC for hanzi, Noto Sans for Mongolian
+   LAYOUT: lesson chips, mode tabs, then one large working card; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#16140f);--card:light-dark(#fff,#211e17);--ink:light-dark(#1b1813,#efe9dc);--mute:light-dark(#6f685b,#a69d8b);--line:light-dark(#e6ded0,#3a352b);--grid:light-dark(#f0c9c2,#5a2c27);--red:light-dark(#c8102e,#ff5a62);--jade:light-dark(#0f7a5a,#4fd1a5);--soft:light-dark(#f6efe3,#2a261e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+.hz{font-family:"Noto Serif SC","Songti SC","SimSun",serif}
+header{padding:20px max(4vw,16px) 8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:980px;margin:0 auto}
+.seal{width:48px;height:48px;border-radius:8px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:26px;font-weight:700;flex:none}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.05;margin:0}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 0}
+main{max-width:980px;margin:0 auto;padding:0 max(4vw,16px) 40px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{margin:14px 0 6px}
+.chip{min-height:40px;min-width:44px;padding:0 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Noto Sans",sans-serif;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{font-weight:400;opacity:.7;margin-left:4px}
+.tabs{margin:14px 0;border-bottom:1.5px solid var(--line);gap:0;flex-wrap:nowrap;overflow-x:auto}
+.tab{flex:none;min-height:46px;padding:0 16px;border:0;background:none;color:var(--mute);font:600 16px "Noto Sans",sans-serif;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tab.on{color:var(--red);border-color:var(--red)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.tzg{position:relative;aspect-ratio:1;width:100%;max-width:340px;margin:0 auto;border:2px solid var(--red);background:var(--card);
+ background-image:linear-gradient(var(--grid),var(--grid)),linear-gradient(var(--grid),var(--grid)),linear-gradient(45deg,transparent calc(50% - .5px),var(--grid) 50%,transparent calc(50% + .5px)),linear-gradient(-45deg,transparent calc(50% - .5px),var(--grid) 50%,transparent calc(50% + .5px));
+ background-size:100% 1px,1px 100%,100% 100%,100% 100%;background-position:center;background-repeat:no-repeat;display:grid;place-items:center;cursor:pointer;user-select:none}
+.big{font-size:clamp(64px,15vw,150px);line-height:1;text-align:center;padding:8px}
+.big.long{font-size:clamp(40px,8vw,84px)}
+.big.mn{font-family:"Noto Sans",sans-serif;font-size:clamp(24px,4vw,34px);font-weight:600;padding:20px}
+.info .py{font-size:28px;color:var(--red);font-weight:600}
+.info .mn{font-size:24px;font-weight:600;margin:4px 0}
+.info .en{color:var(--mute)}
+.meta{color:var(--mute);font-size:14px;margin-top:10px}
+.hidden{visibility:hidden}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.b{min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 16px "Noto Sans",sans-serif;cursor:pointer;flex:1 1 auto}
+.b.red{background:var(--red);border-color:var(--red);color:#fff}
+.b.jade{background:var(--jade);border-color:var(--jade);color:#fff}
+.b.ghost{flex:0 0 auto}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--jade);border-radius:4px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;color:var(--mute);font-size:14px}
+select{min-height:44px;font:16px "Noto Sans",sans-serif;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+.q{text-align:center}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.opt{min-height:64px;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 18px "Noto Sans",sans-serif;cursor:pointer}
+.opt.hzo{font-family:"Noto Serif SC",serif;font-size:30px;font-weight:500}
+.opt.ok{background:var(--jade);border-color:var(--jade);color:#fff}
+.opt.bad{background:var(--red);border-color:var(--red);color:#fff}
+.score{font-size:15px;color:var(--mute)}
+.score b{color:var(--ink)}
+.wrap{position:relative;width:100%;max-width:340px;margin:0 auto;aspect-ratio:1}
+.wrap .tzg{position:absolute;inset:0;cursor:default}
+.ghostc{color:var(--red);opacity:0;transition:opacity .25s}
+.ghostc.show{opacity:.4}
+canvas#pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+input[type=search]{width:100%;min-height:48px;font:16px "Noto Sans",sans-serif;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:12px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.h{font-family:"Noto Serif SC",serif;font-size:24px;white-space:nowrap;cursor:pointer}
+td.p{color:var(--red);white-space:nowrap}
+td.n{text-align:right;color:var(--mute)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dot.l1,.dot.l2{background:#e0a13a}.dot.l3,.dot.l4,.dot.l5{background:var(--jade)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--soft);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:26px}
+.stat span{font-size:13px;color:var(--mute)}
+.empty{text-align:center;padding:40px 10px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.spk{width:48px;min-height:48px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:none;display:grid;place-items:center}
+.ex{margin-top:14px;padding:12px 14px;background:var(--soft);border-radius:12px;border-left:3px solid var(--red);text-align:left}
+.exs{font-size:22px;line-height:1.4}
+.exs mark,.lex mark{background:none;color:var(--red);font-weight:700}
+.exp{color:var(--red);font-size:15px;margin-top:2px}
+.exm{font-size:15px;margin-top:2px}
+.gap{color:var(--red);letter-spacing:2px}
+.spk.sm{width:40px;min-height:40px;margin-left:auto}
+.lex{font-size:17px;margin-top:4px}.lexm{font-size:13px;color:var(--mute)}
+.say2{border:0;background:none;color:var(--mute);cursor:pointer;vertical-align:middle;padding:4px;min-width:32px;min-height:32px}
+.dq{font-size:clamp(20px,3.6vw,26px);font-weight:600;margin:10px 0 4px;line-height:1.35}
+.ans,.bank{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;padding:10px;border-radius:12px;margin-top:12px}
+.ans{border:2px dashed var(--line);background:var(--card)}
+.ans.ok{border:2px solid var(--jade)}.ans.bad{border:2px solid var(--red)}
+.bank{background:var(--soft)}
+.ph{color:var(--mute);font-size:14px;align-self:center}
+.tile{min-height:48px;min-width:48px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:24px;cursor:pointer;box-shadow:0 2px 0 var(--line)}
+details.all{margin-top:16px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px}
+details.all summary{cursor:pointer;font-weight:600;min-height:32px}
+#dAll{padding-left:22px;margin:8px 0 0}#dAll li{padding:8px 0;border-bottom:1px solid var(--line)}#dAll li .hz{font-size:20px}
+#dAll li.dn::marker{color:var(--jade);font-weight:700}
+.linkb{border:0;background:none;color:var(--red);font:600 14px "Noto Sans",sans-serif;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:3px}
+.chip.lock{border-style:dashed;color:var(--mute);display:inline-flex;align-items:center;gap:4px}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.mbox{position:relative;background:var(--card);color:var(--ink);border-radius:20px;padding:24px;max-width:460px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgb(0 0 0/.3)}
+.mbox h2{margin:0 0 6px;font-size:24px}
+.mbox p{margin:0 0 12px;color:var(--mute)}
+.mx{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:28px;color:var(--mute);cursor:pointer}
+.price{display:flex;align-items:baseline;gap:8px;margin:4px 0 12px}.price b{font-size:34px;color:var(--red)}.price span{color:var(--mute)}
+.steps{padding-left:20px;margin:0 0 12px}.steps li{margin-bottom:10px}
+.acct{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px;margin:6px 0}
+.steps small{color:var(--mute)}
+#bForm{display:flex;gap:8px}#bForm input{flex:1;min-height:48px;font:600 18px "Noto Sans",sans-serif;letter-spacing:1px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-transform:uppercase}
+#bForm .b{flex:0 0 auto}
+.bmsg{min-height:24px;margin-top:10px;font-weight:600}.bmsg.ok{color:var(--jade)}.bmsg.bad{color:var(--red)}
+.accbar{max-width:980px;margin:4px auto 0;padding:0 max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px}
+.idtag{background:var(--soft);border-radius:10px;padding:6px 6px 6px 10px;display:inline-flex;align-items:center;gap:6px}.idtag b{font-size:16px;letter-spacing:1px}
+.stat{color:var(--mute)}.stat.on{color:var(--jade);font-weight:600}
+.mini{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-height:32px;padding:0 10px;font:600 13px "Noto Sans",sans-serif;cursor:pointer}
+.b.sm2{min-height:38px;flex:0 0 auto;font-size:14px}
+.atabs{display:flex;gap:0;margin:8px 0 12px;border-bottom:1.5px solid var(--line)}
+.atab{flex:1;min-height:44px;border:0;background:none;color:var(--mute);font:600 16px "Noto Sans",sans-serif;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px}.atab.on{color:var(--red);border-color:var(--red)}
+.fl{display:block;font-size:14px;font-weight:600;margin-bottom:10px}.fl input{display:block;width:100%;margin-top:4px;min-height:48px;font:16px "Noto Sans",sans-serif;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:6px 0}
+.plan{display:grid;gap:2px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-family:"Noto Sans",sans-serif}
+.plan b{font-size:16px}.plan span{font-size:13px;color:var(--mute)}.plan em{font-style:normal;font-size:24px;font-weight:700;color:var(--red)}
+.plan.on{border-color:var(--red);background:var(--soft)}
+.small{font-size:13px;color:var(--mute);margin:6px 0}
+.idbox{border:2px solid var(--red)}.bigid{font-size:28px;font-weight:700;letter-spacing:3px;color:var(--red)}
+.offline{position:fixed;left:12px;right:12px;bottom:12px;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;font-size:14px;z-index:5;text-align:center}
+.offline[hidden]{display:none}
+.modal.auth{background:var(--bg)}
+.flipin{animation:fl .28s ease}
+@keyframes fl{from{transform:rotateY(70deg);opacity:.3}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.flipin{animation:none}.ghostc{transition:none}}
+@media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr)}.info{text-align:center}.opts{grid-template-columns:minmax(0,1fr)}
+ table{font-size:14px}.hideS{display:none}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px">Ханз цээжлэх — хятад хэлний 450 үг, ханз, дуудлага, дасгалыг монголоор. Ажиллуулахын тулд JavaScript асаана уу.</p></noscript>
+<header>
+ <div class="seal hz">字</div>
+ <div><h1>Ханз цээжлэх</h1><p class="sub">Хятад хэлний анхан шат · 10 хичээл · <span id="total"></span> үг</p></div>
+</header>
+<div class="accbar" id="acc" hidden>
+ <span class="idtag">ID <b id="myId">…</b><button class="mini" id="cpId" aria-label="ID хуулах">хуулах</button></span>
+ <span class="stat" id="stat"></span>
+ <button class="b red sm2" id="buyTop">Эрх авах</button>
+ <button class="mini" id="logout">Гарах</button>
+</div>
+<main>
+ <div class="row chips" id="chips" aria-label="Хичээл сонгох"></div>
+ <div class="row tabs" role="tablist">
+  <button class="tab on" data-t="cards">Карт</button>
+  <button class="tab" data-t="quiz">Тест</button>
+  <button class="tab" data-t="write">Бичих</button>
+  <button class="tab" data-t="drill">Дасгал</button>
+  <button class="tab" data-t="list">Жагсаалт</button>
+ </div>
+
+ <section class="panel on" id="cards">
+  <div class="top"><span id="cProg"></span>
+   <label>Харуулах: <select id="cDir"><option value="h">Ханз → утга</option><option value="m">Утга → ханз</option></select></label></div>
+  <div class="card">
+   <div class="stage">
+    <div class="tzg hz" id="cFace" title="Эргүүлэх (Space)"></div>
+    <div class="info" id="cInfo"></div>
+   </div>
+   <div class="btns" id="cBtns"></div>
+  </div>
+  <p class="note">Эргүүлсний дараа жишээ өгүүлбэр гарна. Картыг дарж эргүүлнэ. «Мэднэ» гэвэл тэр үг дараа нь цөөн давтагдана, «Мэдэхгүй» гэвэл ойрхон дахин гарна. Ахиц энэ төхөөрөмжид хадгалагдана. Гар: Space — эргүүлэх, ← мэдэхгүй, → мэднэ.</p>
+ </section>
+
+ <section class="panel" id="quiz">
+  <div class="top"><span class="score" id="qScore"></span>
+   <label>Төрөл: <select id="qMode"><option value="hm">Ханз → монгол утга</option><option value="mh">Монгол утга → ханз</option><option value="hp">Ханз → пиньинь</option><option value="fb">Өгүүлбэрийн хоосонд нөх</option></select></label></div>
+  <div class="card q">
+   <div id="qAsk"></div>
+   <div class="opts" id="qOpts"></div>
+   <div class="btns"><button class="b red" id="qNext">Дараагийн асуулт</button></div>
+  </div>
+ </section>
+
+ <section class="panel" id="write">
+  <div class="top"><span id="wProg"></span><span>Утгыг нь хараад ханзыг дөрвөлжинд зурна</span></div>
+  <div class="card">
+   <div class="stage">
+    <div class="wrap"><div class="tzg hz"><div class="big ghostc" id="wGhost"></div></div><canvas id="pad"></canvas></div>
+    <div class="info" id="wInfo"></div>
+   </div>
+   <div class="btns">
+    <button class="b ghost" id="wClear">Арилгах</button>
+    <button class="b" id="wShow">Хариу харах</button>
+    <button class="b red" id="wNext">Дараагийн үг</button>
+   </div>
+  </div>
+ </section>
+
+ <section class="panel" id="drill">
+  <div class="top"><span id="dProg"></span>
+   <span class="row"><select id="dLes" aria-label="Хичээл"></select>
+   <select id="dMode" aria-label="Дасгалын төрөл"><option value="o">Үг эрэмбэлэх (монгол → хятад)</option><option value="t">Орчуулах (хятад → монгол)</option></select></span></div>
+  <div class="card" id="dCard"></div>
+  <details class="all"><summary>Энэ хичээлийн бүх өгүүлбэр</summary><ol id="dAll"></ol></details>
+ </section>
+
+ <section class="panel" id="list">
+  <div class="stats" id="stats"></div>
+  <input type="search" id="lq" placeholder="Хайх: ханз, пиньинь эсвэл монгол утга">
+  <div class="card" style="padding:6px 10px"><table><thead><tr><th>Ханз</th><th>Пиньинь</th><th>Утга</th><th class="n">Хич.</th><th></th></tr></thead><tbody id="lb"></tbody></table></div>
+ </section>
+</main>
+
+<div class="modal auth" id="auth" hidden>
+ <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="aT">
+  <div class="seal hz" style="margin-bottom:10px">字</div>
+  <h2 id="aT">Ханз цээжлэх</h2>
+  <p>Хятад хэлийг анхнаас нь монголоор сур: 450 үг, пиньинь, дуудлага, ханз бичих, жишээ өгүүлбэр, 280 гаруй дасгал. 1-р хичээл үнэгүй.</p>
+  <p>Эхлэхийн тулд бүртгэл үүсгэнэ үү. Бүртгүүлэхэд таньд өөрийн ID олгогдоно.</p>
+  <div class="atabs"><button type="button" class="atab on" data-m="up">Бүртгүүлэх</button><button type="button" class="atab" data-m="in">Нэвтрэх</button></div>
+  <form id="aForm">
+   <label class="fl">Имэйл<input id="aEm" type="email" autocomplete="email" required></label>
+   <label class="fl">Нууц үг (6+ тэмдэгт)<input id="aPw" type="password" minlength="6" autocomplete="new-password" required></label>
+   <button class="b red" id="aGo" style="width:100%">Бүртгүүлэх</button>
+  </form>
+  <button type="button" class="linkb" id="aForgot">Нууц үгээ мартсан</button>
+  <div class="bmsg" id="aMsg" role="status"></div>
+ </div>
+</div>
+<div class="modal" id="buy" hidden>
+ <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="bT">
+  <button class="mx" id="bClose" aria-label="Хаах">×</button>
+  <h2 id="bT">Эрх авах</h2>
+  <p>1-р хичээл үнэгүй. 2–10-р хичээлийн <b id="bCount"></b> сонгосон хугацаанд нээгдэнэ.</p>
+  <div class="plans" id="bPlans"></div>
+  <p class="small" id="bNow"></p>
+  <ol class="steps">
+   <li>Доорх данс руу шилжүүлнэ:<div class="acct"><div><span id="bBank"></span> · <b id="bAcc"></b><br><span id="bHolder"></span></div><button type="button" class="b ghost" id="bCopy">Хуулах</button></div></li>
+   <li><b>Гүйлгээний утга дээр заавал өөрийн ID-г бичнэ:</b><div class="acct idbox"><div class="bigid" id="bId"></div><button type="button" class="b ghost" id="bCopyId">Хуулах</button></div><small>ID-гүй гүйлгээг хэнийх болохыг тодорхойлох боломжгүй.</small></li>
+   <li>Шилжүүлсний дараа доорх товчийг дарна. Төлбөр шалгагдмагц эрх тань автоматаар нээгдэнэ.</li>
+  </ol>
+  <button class="b red" id="bSent" style="width:100%">Төлбөрөө шилжүүлсэн</button>
+  <div class="bmsg" id="bMsg" role="status"></div>
+  <p class="small">Асуух зүйл байвал: <span id="bContact"></span> · Таны ID: <b id="bId2"></b></p>
+ </div>
+</div>
+<div class="offline" id="offline" hidden>Интернэтгүй эсвэл тохиргоо дутуу байна — одоогоор зөвхөн 1-р хичээл ажиллана.</div>
+<script>
+{
+const CFG=window.HANZ_CONFIG||{};
+const FREE=[1];
+const LOCKED_NW=424,LOCKED_ND=255;
+let W=[],DR=[],UNL=false;
+function addData(d){
+ d.words.forEach(r=>W.push({id:W.length,h:r[0],p:r[1],t:r[2],m:r[3],l:r[4],s:r[5],sp:r[6],sm:r[7]}));
+ d.drills.forEach(r=>DR.push({id:DR.length,l:r[0],tk:r[1],p:r[2],m:r[3],zh:r[1].join('').replace(/——/g,' — ')}));
+}
+addData({"words":[["不","bù","Adv","үгүй, биш",1,"我不忙。","Wǒ bù máng.","Би завгүй биш."],["高兴","gāoxìng","A","баяртай",1,"认识你很高兴。","Rènshi nǐ hěn gāoxìng.","Танилцсандаа баяртай байна."],["好","hǎo","A","сайн",1,"你好！","Nǐ hǎo!","Сайн байна уу!"],["很","hěn","Adv","их, маш",1,"我很好。","Wǒ hěn hǎo.","Би сайн байна."],["叫","jiào","V","нэрлэх, дуудах",1,"你叫什么名字？","Nǐ jiào shénme míngzi?","Чамайг хэн гэдэг вэ?"],["进","jìn","V","орох",1,"请进！","Qǐng jìn!","Орооч!"],["吗","ma","QPt","асуултын сул үг (тийм/үгүй)",1,"你忙吗？","Nǐ máng ma?","Чи завгүй байна уу?"],["忙","máng","A","завгүй",1,"你最近忙吗？","Nǐ zuìjìn máng ma?","Чи сүүлийн үед завгүй байна уу?"],["名字","míngzi","N","нэр",1,"我的名字叫萨仁。","Wǒ de míngzi jiào Sàrén.","Миний нэрийг Сарэн гэдэг."],["呢","ne","QPt","\"...яах вэ?\" асуултын сул үг",1,"我很好，你呢？","Wǒ hěn hǎo, nǐ ne?","Би сайн, чи яаж байна?"],["你","nǐ","Pr","чи",1,"你好吗？","Nǐ hǎo ma?","Чи сайн уу?"],["请","qǐng","V","гуйх, урих; -на уу",1,"请喝茶。","Qǐng hē chá.","Цай уугаарай."],["请问","qǐngwèn","V","асууя, уучлаарай",1,"请问，您是陈老师吗？","Qǐngwèn, nín shì Chén lǎoshī ma?","Асууя, та Чэнь багш мөн үү?"],["认识","rènshi","V","таних",1,"认识你很高兴。","Rènshi nǐ hěn gāoxìng.","Танилцсандаа баяртай байна."],["什么","shénme","QPr","юу",1,"这是什么？","Zhè shì shénme?","Энэ юу вэ?"],["他","tā","Pr","тэр (эрэгтэй)",1,"他是我哥哥。","Tā shì wǒ gēge.","Тэр бол миний ах."],["太","tài","Adv","хэтэрхий, дэндүү",1,"太好了！","Tài hǎo le!","Ёстой гоё!"],["问","wèn","V","асуух",1,"我问一下。","Wǒ wèn yíxià.","Би нэг юм асууя."],["我","wǒ","Pr","би",1,"我是学生。","Wǒ shì xuésheng.","Би оюутан."],["谢谢","xièxie","V","баярлалаа",1,"谢谢你！","Xièxie nǐ!","Чамд баярлалаа!"],["姓","xìng","V/N","овогтой / овог",1,"我姓王。","Wǒ xìng Wáng.","Би Ван овогтой."],["也","yě","Adv","бас",1,"我也很好。","Wǒ yě hěn hǎo.","Би ч бас сайн байна."],["在","zài","V","байх (хаана)",1,"陈老师在吗？","Chén lǎoshī zài ma?","Чэнь багш байна уу?"],["怎么样","zěnmeyàng","QPr","ямар вэ",1,"你身体怎么样？","Nǐ shēntǐ zěnmeyàng?","Таны бие ямар байна?"],["最近","zuìjìn","Adv","сүүлийн үед",1,"你最近怎么样？","Nǐ zuìjìn zěnmeyàng?","Сүүлийн үед чи ямар байна?"],["坐","zuò","V","суух",1,"请坐！","Qǐng zuò!","Суугаарай!"]],"drills":[[1,["你","好","！"],"Nǐ hǎo!","Сайн байна уу!"],[1,["你","好","吗","？"],"Nǐ hǎo ma?","Чи сайн уу?"],[1,["我","很","好","。"],"Wǒ hěn hǎo.","Би сайн байна."],[1,["你","忙","吗","？"],"Nǐ máng ma?","Чи завгүй байна уу?"],[1,["我","不","忙","。"],"Wǒ bù máng.","Би завгүй биш."],[1,["我","很","忙","，","你","呢","？"],"Wǒ hěn máng, nǐ ne?","Би их завгүй, чи яаж байна?"],[1,["我","也","很","忙","。"],"Wǒ yě hěn máng.","Би ч бас их завгүй."],[1,["我","不","太","忙","。"],"Wǒ bú tài máng.","Би тийм ч завгүй биш."],[1,["他","好","吗","？"],"Tā hǎo ma?","Тэр сайн уу?"],[1,["他","也","很","好","。"],"Tā yě hěn hǎo.","Тэр ч бас сайн."],[1,["你","最近","怎么样","？"],"Nǐ zuìjìn zěnmeyàng?","Чи сүүлийн үед ямар байна?"],[1,["我","最近","很","忙","。"],"Wǒ zuìjìn hěn máng.","Би сүүлийн үед их завгүй."],[1,["你","叫","什么","名字","？"],"Nǐ jiào shénme míngzi?","Чамайг хэн гэдэг вэ?"],[1,["我","叫","萨仁","。"],"Wǒ jiào Sàrén.","Намайг Сарэн гэдэг."],[1,["他","叫","什么","名字","？"],"Tā jiào shénme míngzi?","Түүнийг хэн гэдэг вэ?"],[1,["他","叫","大卫","。"],"Tā jiào Dàwèi.","Түүнийг Дэвид гэдэг."],[1,["我","姓","王","，","叫","王明","。"],"Wǒ xìng Wáng, jiào Wáng Míng.","Би Ван овогтой, намайг Ван Мин гэдэг."],[1,["认识","你","很","高兴","。"],"Rènshi nǐ hěn gāoxìng.","Танилцсандаа баяртай байна."],[1,["认识","你","，","我","也","很","高兴","。"],"Rènshi nǐ, wǒ yě hěn gāoxìng.","Чамтай танилцсандаа би ч бас баяртай байна."],[1,["请","进","！"],"Qǐng jìn!","Орооч!"],[1,["请","坐","！"],"Qǐng zuò!","Суугаарай!"],[1,["谢谢","！"],"Xièxie!","Баярлалаа!"],[1,["请问","，","王明","在","吗","？"],"Qǐngwèn, Wáng Míng zài ma?","Асууя, Ван Мин байна уу?"],[1,["王明","不","在","。"],"Wáng Míng bú zài.","Ван Мин байхгүй байна."],[1,["我","问","他","，","他","很","忙","吗","？"],"Wǒ wèn tā, tā hěn máng ma?","Би түүнээс асууя: тэр их завгүй байна уу?"],[1,["你","认识","他","吗","？"],"Nǐ rènshi tā ma?","Чи түүнийг таних уу?"]]});
+const isOpen=n=>UNL||FREE.includes(n);
+const core=w=>{const full=w.h.replace(/[（）]/g,'');return w.s.includes(full)?full:w.h.replace(/（[^）]*）/g,'')};
+const hl=w=>{const c=core(w),i=w.s.indexOf(c);return i<0?esc(w.s):esc(w.s.slice(0,i))+'<mark>'+esc(c)+'</mark>'+esc(w.s.slice(i+c.length))};
+const blank=w=>{const c=core(w),i=w.s.indexOf(c);return esc(w.s.slice(0,i))+'<span class="gap">'+'＿'.repeat([...c].length)+'</span>'+esc(w.s.slice(i+c.length))};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={sel:[1],box:{}};
+try{const v=JSON.parse(localStorage.getItem('hanz1')||'null');if(v&&v.sel)S=v}catch(e){}
+const save=()=>{try{localStorage.setItem('hanz1',JSON.stringify(S))}catch(e){}};
+const box=w=>(S.box[w.id]||{b:0}).b;
+const pool=()=>W.filter(w=>S.sel.includes(w.l)&&isOpen(w.l));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+
+let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices().filter(v=>/^zh/i.test(v.lang))}catch(e){}};
+try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
+function say(t){try{const u=new SpeechSynthesisUtterance(t.replace(/[（）()]/g,''));u.lang='zh-CN';u.rate=.8;if(voices[0])u.voice=voices[0];speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const spkI='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+const exHTML=w=>`<div class="ex"><div class="row" style="gap:10px;flex-wrap:nowrap"><div class="exs hz">${hl(w)}</div><button class="spk sm" data-say="${esc(w.s)}" aria-label="Өгүүлбэр сонсох">${spkI}</button></div><div class="exp">${esc(w.sp)}</div><div class="exm">${esc(w.sm)}</div></div>`;
+const lockI='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const openL=()=>[1,2,3,4,5,6,7,8,9,10].filter(isOpen);
+function chips(){
+ $('#total').textContent=UNL?W.length:W.length+LOCKED_NW;
+ const c=[1,2,3,4,5,6,7,8,9,10].map(n=>{if(!isOpen(n))return `<button class="chip lock" data-l="${n}" aria-label="${n}-р хичээл түгжээтэй">${n} ${lockI}</button>`;
+  const ws=W.filter(w=>w.l===n),k=ws.filter(w=>box(w)>=3).length;
+  return `<button class="chip${S.sel.includes(n)?' on':''}" data-l="${n}">${n}<small>${k}/${ws.length}</small></button>`}).join('');
+ const all=openL().every(n=>S.sel.includes(n));
+ $('#chips').innerHTML=`<button class="chip${all?' on':''}" data-l="all">Бүгд</button>`+c;
+ 
+}
+function refresh(){S.sel=S.sel.filter(isOpen);if(!S.sel.length)S.sel=[1];chips();cQ=[];newCard();qNew();wNew();dOpts();list()}
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.l;
+ if(v!=='all'&&!isOpen(+v)){openBuyOrAuth();return}
+ if(v==='all'){const o=openL();S.sel=o.every(n=>S.sel.includes(n))?[1]:o}
+ else{const n=+v;S.sel=S.sel.includes(n)?S.sel.filter(x=>x!==n):[...S.sel,n];if(!S.sel.length)S.sel=[n]}
+ save();chips();cQ=[];newCard();qNew();wNew();list()};
+
+/* ---------- Cards ---------- */
+let cQ=[],cur=null,flipped=false;
+function build(){const now=Date.now(),p=pool();
+ const due=p.filter(w=>{const s=S.box[w.id];return !s||s.d<=now});
+ const src=due.length?due:p;
+ cQ=shuffle(src.slice()).sort((a,b)=>box(a)-box(b));}
+function newCard(){if(!cQ.length)build();cur=cQ.shift();flipped=false;renderCard()}
+function renderCard(){
+ const p=pool(),k=p.filter(w=>box(w)>=3).length;
+ $('#cProg').innerHTML=`Цээжилсэн: <b>${k}</b> / ${p.length}<div class="bar"><i style="width:${p.length?k/p.length*100:0}%"></i></div>`;
+ if(!cur){$('#cFace').innerHTML='';$('#cInfo').innerHTML='<div class="empty">Үг алга</div>';return}
+ const dir=$('#cDir').value,w=cur,long=w.h.length>2?' long':'';
+ const front=dir==='h'||flipped?`<div class="big${long}">${esc(w.h)}</div>`:`<div class="big mn">${esc(w.m)}</div>`;
+ $('#cFace').innerHTML=front;
+ if(flipped){$('#cFace').firstChild.classList.add('flipin')}
+ $('#cInfo').innerHTML=flipped?
+  `<div class="row" style="gap:12px"><div class="py">${esc(w.p)}</div><button class="spk" id="cSay" aria-label="Дуудлага сонсох">${spkI}</button></div>
+   <div class="mn">${esc(w.m)}</div>
+   ${exHTML(w)}<div class="meta">${w.l}-р хичээл${w.t?' · '+esc(w.t):''} · Хайрцаг ${box(w)}/5</div>`
+  :`<div class="meta" style="font-size:16px">${dir==='h'?'Энэ ханзны дуудлага, утгыг санаж байна уу?':'Энэ утгатай ханзыг санаж, мөрийн дагуу толгойдоо бичээд үзээрэй.'}</div>
+    <div class="meta">${w.l}-р хичээл</div>`;
+ $('#cBtns').innerHTML=flipped?
+  `<button class="b red" id="cNo">← Мэдэхгүй</button><button class="b jade" id="cYes">Мэднэ →</button>`
+  :`<button class="b" id="cFlip">Хариуг харах</button>`;
+ const f=$('#cFlip');if(f)f.onclick=flip;
+ const y=$('#cYes');if(y){y.onclick=()=>grade(1);$('#cNo').onclick=()=>grade(0);$('#cSay').onclick=()=>say(w.h)}
+}
+function flip(){if(!cur||flipped)return;flipped=true;renderCard();say(cur.h)}
+const GAP=[0,6e4*10,864e5,3*864e5,7*864e5,21*864e5];
+function grade(ok){const s=S.box[cur.id]||{b:0};s.b=ok?Math.min(s.b+1,5):0;s.d=Date.now()+(ok?GAP[s.b]:0);S.box[cur.id]=s;save();
+ if(!ok)cQ.splice(Math.min(4,cQ.length),0,cur);chips();newCard()}
+$('#cFace').onclick=()=>flipped?say(cur.h):flip();
+$('#cDir').onchange=()=>{flipped=false;renderCard()};
+
+/* ---------- Quiz ---------- */
+let qa=null,qd=false,qr={ok:0,n:0,st:0};
+function qNew(){const p=pool();if(!p.length)return;const mode=$('#qMode').value;
+ const w=p[Math.random()*p.length|0];const key=mode==='hp'?'p':mode==='hm'?'m':'h';
+ let others=shuffle(W.filter(x=>x[key]!==w[key]&&(x.l<=Math.max(...S.sel)+1)));
+ const sl=x=>key==='h'&&[...x.h].length===[...w.h].length?2:0;const same=others.filter(x=>x.t===w.t);others=[...same,...others].sort((x,y)=>sl(y)-sl(x));
+ const ch=[w];for(const o of others){if(ch.length>=4)break;if(!ch.some(c=>c[key]===o[key]))ch.push(o)}
+ qa={w,key,ch:shuffle(ch)};qd=false;
+ const ask=mode==='fb'?`<div class="exs hz" style="font-size:clamp(24px,5vw,34px);margin:10px 0">${blank(w)}</div><div class="meta" style="font-size:16px">${esc(w.sm)}</div>`:mode==='mh'?`<div class="big mn">${esc(w.m)}</div>`
+  :`<div class="big hz${w.h.length>2?' long':''}">${esc(w.h)}</div>`;
+ $('#qAsk').innerHTML=ask+`<div class="meta">${w.l}-р хичээл</div>`;
+ $('#qOpts').innerHTML=qa.ch.map((c,i)=>`<button class="opt${key==='h'?' hzo':''}" data-i="${i}">${esc(c[key])}</button>`).join('');
+ qScore()}
+function qScore(){$('#qScore').innerHTML=`Зөв: <b>${qr.ok}</b> / ${qr.n} · Дараалсан зөв: <b>${qr.st}</b>`}
+$('#qOpts').onclick=e=>{const b=e.target.closest('.opt');if(!b||qd)return;qd=true;
+ const c=qa.ch[+b.dataset.i],ok=c===qa.w;qr.n++;if(ok){qr.ok++;qr.st++}else qr.st=0;
+ [...$('#qOpts').children].forEach((x,i)=>{if(qa.ch[i]===qa.w)x.classList.add('ok')});if(!ok)b.classList.add('bad');
+ const s=S.box[qa.w.id]||{b:0,d:0};if(!ok){s.b=0;s.d=0;S.box[qa.w.id]=s;save()}
+ $('#qAsk').insertAdjacentHTML('beforeend',`<div class="info" style="margin-top:8px"><span class="py" style="font-size:20px">${esc(qa.w.p)}</span> · <b>${esc(qa.w.h)}</b> — ${esc(qa.w.m)}</div><div style="text-align:left">${exHTML(qa.w)}</div>`);
+ say($('#qMode').value==='fb'?qa.w.s:qa.w.h);qScore()};
+$('#qNext').onclick=qNew;$('#qMode').onchange=qNew;
+
+/* ---------- Write ---------- */
+const cv=$('#pad'),ctx=cv.getContext('2d');let drawing=false,ww=null,wn=0;
+function fit(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);
+ ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=Math.max(6,r.width/34);ctx.strokeStyle=getComputedStyle(document.body).color}
+const ro=new ResizeObserver(fit);ro.observe(cv);
+const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.onpointerdown=e=>{drawing=true;cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.stroke()};
+cv.onpointermove=e=>{if(!drawing)return;const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke()};
+cv.onpointerup=cv.onpointercancel=()=>drawing=false;
+function clr(){const r=cv.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height)}
+function wNew(){const p=pool().filter(w=>w.t!=='PN');if(!p.length)return;
+ const weak=p.filter(w=>box(w)<3);const src=weak.length?weak:p;ww=src[Math.random()*src.length|0];
+ const g=$('#wGhost');g.textContent=ww.h;g.className='big ghostc'+(ww.h.length>2?' long':'');clr();fit();
+ $('#wInfo').innerHTML=`<div class="py">${esc(ww.p)}</div><div class="mn">${esc(ww.m)}</div><div class="meta">${ww.l}-р хичээл · ${[...ww.h].length} тэмдэгт</div><div class="wx" style="display:none">${exHTML(ww)}</div>`;
+ $('#wProg').textContent=`Бичсэн үг: ${wn}`}
+$('#wClear').onclick=clr;
+$('#wShow').onclick=()=>{$('#wGhost').classList.toggle('show');const x=$('#wInfo .wx');if(x)x.style.display='block';say(ww.h)};
+$('#wNext').onclick=()=>{wn++;wNew()};
+
+/* ---------- Drill ---------- */
+const PUN=/^[，。？！、—]+$/;
+S.dr=S.dr||{};let dI=0,dAns=[],dBank=[],dDone=false;
+const dList=()=>DR.filter(d=>d.l===+$('#dLes').value);
+function dOpts(){const v=+$('#dLes').value||Math.min(...S.sel);
+ $('#dLes').innerHTML=[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n}-р хичээл${isOpen(n)?'':' (түгжээтэй)'}</option>`).join('');
+ $('#dLes').value=isOpen(v)?v:1;dI=0;dNew()}
+$('#dLes').innerHTML='<option value="1">1-р хичээл</option>';$('#dLes').value=1;
+function dNew(){const L=dList();if(dI>=L.length)dI=0;const d=L[dI];dDone=false;
+ dAns=[];dBank=shuffle(d.tk.map((w,i)=>({w,i})).filter(x=>!PUN.test(x.w)));
+ for(let k=0;k<5&&dBank.length>1&&dBank.every((x,j)=>j===0||x.i>dBank[j-1].i);k++)shuffle(dBank);
+ dRender()}
+function dRender(){const L=dList(),d=L[dI],mode=$('#dMode').value,done=L.filter(x=>S.dr[x.id]).length;
+ $('#dProg').innerHTML=`Өгүүлбэр <b>${dI+1}</b> / ${L.length} · Хийсэн: <b>${done}</b><div class="bar"><i style="width:${done/L.length*100}%"></i></div>`;
+ const sayB=`<button class="spk sm" data-say="${esc(d.zh)}" aria-label="Сонсох">${spkI}</button>`;
+ const nav=`<div class="btns"><button class="b ghost" id="dPrev">← Өмнөх</button><button class="b red" id="dNext">Дараах →</button></div>`;
+ let h='';
+ if(mode==='o'){
+  h=`<div class="meta">Монгол өгүүлбэрийг хятадаар бүтээ: үгсийг зөв дарааллаар нь дар.</div>
+   <div class="dq">${esc(d.m)}</div>
+   <div class="ans${dDone?(dOk()?' ok':' bad'):''}" id="dAns">${dAns.map((x,j)=>`<button class="tile hz" data-a="${j}">${esc(x.w)}</button>`).join('')||'<span class="ph">Энд үгс орж ирнэ</span>'}</div>
+   <div class="bank" id="dBank">${dBank.map((x,j)=>`<button class="tile hz" data-b="${j}">${esc(x.w)}</button>`).join('')}</div>
+   ${dDone?`<div class="ex"><div class="row" style="gap:10px;flex-wrap:nowrap"><div class="exs hz">${dOk()?'Зөв! ':'Зөв хариу: '}${esc(d.zh)}</div>${sayB}</div><div class="exp">${esc(d.p)}</div><div class="exm">${esc(d.m)}</div></div>`
+    :`<div class="btns"><button class="b ghost" id="dHint">Сонсох</button><button class="b ghost" id="dReset">Арилгах</button><button class="b jade" id="dCheck">Шалгах</button></div>`}`;
+ }else{
+  h=`<div class="meta">Хятад өгүүлбэрийг монгол руу орчуулаад, дараа нь хариугаа шалга.</div>
+   <div class="row" style="gap:10px;flex-wrap:nowrap;margin-top:10px"><div class="dq hz" style="font-size:clamp(26px,5vw,36px)">${esc(d.zh)}</div>${sayB}</div>
+   <div class="exp" id="dPy" style="${dDone?'':'visibility:hidden'}">${esc(d.p)}</div>
+   ${dDone?`<div class="ex"><div class="exm" style="font-size:18px">${esc(d.m)}</div></div>`
+    :`<div class="btns"><button class="b ghost" id="dPyB">Пиньинь харах</button><button class="b jade" id="dShowT">Орчуулга харах</button></div>`}`;
+ }
+ $('#dCard').innerHTML=h+nav;
+ $('#dAll').innerHTML=L.map(x=>`<li${S.dr[x.id]?' class="dn"':''}><span class="hz">${esc(x.zh)}</span> <button class="say2" data-say="${esc(x.zh)}" aria-label="Сонсох">${spkI}</button><br><span class="exp">${esc(x.p)}</span><br><span class="lexm">${esc(x.m)}</span></li>`).join('');
+}
+const dOk=()=>{const d=dList()[dI];return dAns.map(x=>x.w).join('')===d.tk.filter(w=>!PUN.test(w)).join('')};
+$('#dCard').onclick=e=>{const b=e.target.closest('button');if(!b)return;const L=dList(),d=L[dI];
+ if(b.dataset.b!==undefined&&!dDone){dAns.push(dBank.splice(+b.dataset.b,1)[0]);dRender()}
+ else if(b.dataset.a!==undefined&&!dDone){dBank.push(dAns.splice(+b.dataset.a,1)[0]);dRender()}
+ else if(b.id==='dReset'){dBank=[...dBank,...dAns];dAns=[];dRender()}
+ else if(b.id==='dHint')say(d.zh);
+ else if(b.id==='dCheck'){if(dBank.length)return;dDone=true;if(dOk()){S.dr[d.id]=1;save()}say(d.zh);dRender()}
+ else if(b.id==='dPyB'){$('#dPy').style.visibility='visible'}
+ else if(b.id==='dShowT'){dDone=true;S.dr[d.id]=1;save();say(d.zh);dRender()}
+ else if(b.id==='dNext'){dI=(dI+1)%L.length;dNew()}
+ else if(b.id==='dPrev'){dI=(dI-1+L.length)%L.length;dNew()}};
+$('#dLes').onchange=()=>{const v=+$('#dLes').value;if(!isOpen(v)){$('#dLes').value=1;openBuyOrAuth();}dI=0;dNew()};$('#dMode').onchange=dNew;
+dNew();
+
+/* ---------- List ---------- */
+function list(){const q=$('#lq').value.trim().toLowerCase();
+ const strip=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+ const p=pool(),rows=p.filter(w=>!q||w.h.includes(q)||strip(w.p).replace(/\s/g,'').includes(strip(q).replace(/\s/g,''))||w.m.toLowerCase().includes(q));
+ const k=p.filter(w=>box(w)>=3).length,s=p.filter(w=>box(w)>0&&box(w)<3).length;
+ const chars=new Set(p.flatMap(w=>[...w.h].filter(c=>/\p{Script=Han}/u.test(c))));
+ $('#stats').innerHTML=`<div class="stat"><b>${p.length}</b><span>Сонгосон үг</span></div><div class="stat"><b>${chars.size}</b><span>Давхардаагүй ханз</span></div><div class="stat"><b style="color:var(--jade)">${k}</b><span>Цээжилсэн</span></div><div class="stat"><b>${s}</b><span>Сурч байгаа</span></div>`;
+ $('#lb').innerHTML=rows.map(w=>`<tr><td class="h" data-id="${w.id}">${esc(w.h)}</td><td class="p">${esc(w.p)}</td><td>${esc(w.m)}<div class="lex hz">${hl(w)} <button class="say2" data-say="${esc(w.s)}" aria-label="Өгүүлбэр сонсох">${spkI}</button></div><div class="lexm">${esc(w.sp)} — ${esc(w.sm)}</div></td><td class="n">${w.l}</td><td><span class="dot l${box(w)}" title="Хайрцаг ${box(w)}"></span></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Олдсонгүй</td></tr>'}
+$('#lq').oninput=list;
+$('#lb').onclick=e=>{const t=e.target.closest('td.h');if(t)say(W[+t.dataset.id].h)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();say(b.dataset.say)}},true);
+
+/* ---------- Tabs & keys ---------- */
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id===b.dataset.t));
+ if(b.dataset.t==='list')list();if(b.dataset.t==='write')requestAnimationFrame(fit)};
+document.addEventListener('keydown',e=>{if(!$('#cards').classList.contains('on')||/INPUT|SELECT/.test(e.target.tagName))return;
+ if(e.code==='Space'){e.preventDefault();flipped?say(cur.h):flip()}
+ else if(flipped&&e.key==='ArrowRight')grade(1);else if(flipped&&e.key==='ArrowLeft')grade(0)});
+
+/* ---------- Account & payments (Firebase) ---------- */
+const fb=window.firebase;let auth=null,db=null,me=null,udoc=null,unsubU=null,expT=null;
+const P=CFG.plans||[{days:14,label:'2 долоо хоног',price:'3,000₮'},{days:30,label:'1 сар',price:'5,000₮'}];
+const fmt=d=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+const until=()=>udoc&&udoc.paidUntil&&udoc.paidUntil.toDate?udoc.paidUntil.toDate():null;
+function lockAll(){if(!UNL)return;W=W.filter(w=>FREE.includes(w.l));DR=DR.filter(d=>FREE.includes(d.l));UNL=false;refresh()}
+async function loadLocked(){try{const s=await db.collection('content').doc('locked').get();if(!s.exists)return;
+ if(UNL)return;addData(JSON.parse(s.data().json));UNL=true;refresh()}catch(e){console.log(e)}}
+function checkPaid(){const u=until();clearTimeout(expT);
+ if(u&&u>new Date()){loadLocked();const ms=u-new Date();if(ms<2147483647)expT=setTimeout(()=>{lockAll();renderAcc()},ms+1000)}
+ else lockAll()}
+function renderAcc(){$('#acc').hidden=!me;if(!me)return;
+ $('#myId').textContent=udoc&&udoc.shortId||'…';const u=until(),on=u&&u>new Date();
+ $('#stat').className='stat'+(on?' on':'');
+ $('#stat').textContent=on?`Идэвхтэй · ${fmt(u)} хүртэл`:(u?`Эрх ${fmt(u)}-нд дууссан`:'Үнэгүй: зөвхөн 1-р хичээл');
+ $('#buyTop').textContent=on?'Сунгах':'Эрх авах'}
+const AUTHERR={'auth/email-already-in-use':'Энэ имэйлээр бүртгэл аль хэдийн байна. «Нэвтрэх» хэсгээр орно уу.','auth/invalid-email':'Имэйл хаяг буруу байна.','auth/weak-password':'Нууц үг хамгийн багадаа 6 тэмдэгт байна.','auth/wrong-password':'Нууц үг буруу байна.','auth/user-not-found':'Ийм имэйлтэй бүртгэл олдсонгүй.','auth/invalid-credential':'Имэйл эсвэл нууц үг буруу байна.','auth/invalid-login-credentials':'Имэйл эсвэл нууц үг буруу байна.','auth/too-many-requests':'Хэт олон оролдлого. Түр хүлээгээд дахин оролдоно уу.','auth/network-request-failed':'Интернэт холболтоо шалгана уу.'};
+const aerr=e=>AUTHERR[e&&e.code]||('Алдаа гарлаа: '+(e&&e.message||e));
+async function ensureProfile(u){const ref=db.collection('users').doc(u.uid);const s=await ref.get();if(s.exists&&s.data().shortId)return;
+ for(let i=0;i<10;i++){const sid=String(100000+Math.floor(Math.random()*900000));
+  try{await db.collection('shortIds').doc(sid).set({uid:u.uid})}catch(e){continue}
+  await ref.set({shortId:sid,email:u.email||'',createdAt:fb.firestore.FieldValue.serverTimestamp()});return}}
+let aMode='up';
+function setAMode(m){aMode=m;document.querySelectorAll('#auth .atab').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ $('#aGo').textContent=m==='up'?'Бүртгүүлэх':'Нэвтрэх';$('#aPw').autocomplete=m==='up'?'new-password':'current-password';$('#aMsg').textContent=''}
+document.querySelectorAll('#auth .atab').forEach(b=>b.onclick=()=>setAMode(b.dataset.m));
+$('#aForm').onsubmit=async e=>{e.preventDefault();const em=$('#aEm').value.trim(),pw=$('#aPw').value;$('#aMsg').className='bmsg';$('#aMsg').textContent='Түр хүлээнэ үү…';$('#aGo').disabled=true;
+ try{if(aMode==='up')await auth.createUserWithEmailAndPassword(em,pw);else await auth.signInWithEmailAndPassword(em,pw);$('#aMsg').textContent=''}
+ catch(err){$('#aMsg').className='bmsg bad';$('#aMsg').textContent=aerr(err)}$('#aGo').disabled=false};
+$('#aForgot').onclick=async()=>{const em=$('#aEm').value.trim();if(!em){$('#aMsg').className='bmsg bad';$('#aMsg').textContent='Эхлээд имэйлээ бичнэ үү.';return}
+ try{await auth.sendPasswordResetEmail(em);$('#aMsg').className='bmsg ok';$('#aMsg').textContent='Нууц үг сэргээх холбоос имэйлээр илгээгдлээ.'}catch(err){$('#aMsg').className='bmsg bad';$('#aMsg').textContent=aerr(err)}};
+$('#logout').onclick=()=>auth&&auth.signOut();
+const copy=(txt,btn)=>{try{navigator.clipboard.writeText(txt).then(()=>{const o=btn.textContent;btn.textContent='Хуулсан';setTimeout(()=>btn.textContent=o,1500)}).catch(()=>{})}catch(e){}};
+$('#cpId').onclick=()=>copy(udoc&&udoc.shortId||'',$('#cpId'));
+const M=$('#buy');let plan=P[P.length-1].days;
+function openBuy(){if(!me){$('#auth').hidden=false;return}
+ const sid=udoc&&udoc.shortId||'…';
+ $('#bPlans').innerHTML=P.map(p=>`<button type="button" class="plan${p.days===plan?' on':''}" data-d="${p.days}"><b>${esc(p.label)}</b><span>${esc(p.days)} хоног</span><em>${esc(p.price)}</em></button>`).join('');
+ $('#bBank').textContent=CFG.bank||'';$('#bAcc').textContent=CFG.account||'';$('#bHolder').textContent=CFG.holder||'';
+ $('#bContact').textContent=CFG.contact||'';$('#bId').textContent=sid;$('#bId2').textContent=sid;
+ $('#bCount').textContent=`${LOCKED_NW} үг, ${LOCKED_ND} дасгал өгүүлбэр`;
+ const u=until();$('#bNow').textContent=u&&u>new Date()?`Одоогийн эрх: ${fmt(u)} хүртэл. Сунгавал энэ хугацаан дээр нэмэгдэнэ.`:'';
+ $('#bMsg').textContent='';$('#bSent').disabled=false;M.hidden=false}
+$('#bPlans').onclick=e=>{const b=e.target.closest('.plan');if(!b)return;plan=+b.dataset.d;document.querySelectorAll('#bPlans .plan').forEach(x=>x.classList.toggle('on',x===b))};
+$('#buyTop').onclick=openBuy;$('#bClose').onclick=()=>M.hidden=true;M.onclick=e=>{if(e.target===M)M.hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')M.hidden=true});
+$('#bCopy').onclick=()=>copy(String(CFG.account||'').replace(/\s/g,''),$('#bCopy'));
+$('#bCopyId').onclick=()=>copy(udoc&&udoc.shortId||'',$('#bCopyId'));
+$('#bSent').onclick=async()=>{if(!me||!udoc)return;$('#bSent').disabled=true;$('#bMsg').className='bmsg';$('#bMsg').textContent='Илгээж байна…';
+ try{const p=P.find(x=>x.days===plan);await db.collection('payments').add({uid:me.uid,shortId:udoc.shortId,email:me.email||'',days:plan,price:p?p.price:'',status:'pending',createdAt:fb.firestore.FieldValue.serverTimestamp()});
+  $('#bMsg').className='bmsg ok';$('#bMsg').textContent='Хүсэлт илгээгдлээ. Төлбөр шалгагдмагц эрх тань автоматаар нээгдэнэ.'}
+ catch(err){$('#bSent').disabled=false;$('#bMsg').className='bmsg bad';$('#bMsg').textContent='Илгээж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.'}};
+function openBuyOrAuth(){me?openBuy():($('#auth').hidden=false)}
+if(!fb||!CFG.firebase||!CFG.firebase.apiKey){$('#offline').hidden=false}
+else{try{fb.initializeApp(CFG.firebase);auth=fb.auth();db=fb.firestore();
+ auth.onAuthStateChanged(async u=>{if(unsubU){unsubU();unsubU=null}me=u;udoc=null;
+  if(!u){lockAll();renderAcc();$('#auth').hidden=false;return}
+  $('#auth').hidden=true;renderAcc();
+  try{await ensureProfile(u)}catch(e){console.log(e)}
+  unsubU=db.collection('users').doc(u.uid).onSnapshot(s=>{udoc=s.data()||{};renderAcc();checkPaid()},e=>console.log(e))})}
+ catch(e){console.log(e);$('#offline').hidden=false}}
+
+chips();newCard();qNew();wNew();
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
