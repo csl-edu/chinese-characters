@@ -17,8 +17,8 @@ window.HANZ_CONFIG = {
 
   // 3) Багц, үнэ (хоногоор)
   plans: [
-    { days: 14, label: "2 долоо хоног", price: "9,900₮" },
-    { days: 30, label: "1 сар",          price: "15,000₮" }
+    { days: 14, label: "2 долоо хоног", price: "6,900₮" },
+    { days: 30, label: "1 сар",          price: "11,900₮" }
   ],
 
   // 4) Дансны мэдээлэл
