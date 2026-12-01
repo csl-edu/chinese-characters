@@ -240,7 +240,7 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
   <div class="seal hz" style="margin-bottom:10px">字</div>
   <h2 id="aT">Ханз цээжлэх</h2>
   <p>Хятад хэлийг анхнаас нь монголоор сур: 450 үг, пиньинь, дуудлага, ханз бичих, жишээ өгүүлбэр, 280 гаруй дасгал. 1-р хичээл үнэгүй.</p>
-  <p>Эхлэхийн тулд бүртгэл үүсгэнэ үү. Бүртгүүлэхэд таньд өөрийн ID олгогдоно.</p>
+  <p>Шинээр бүртгүүлбэл <b>бүх хичээлийг 3 хоног үнэгүй</b> үзнэ. Бүртгүүлэхэд таньд өөрийн ID олгогдоно.</p>
   <button type="button" class="gbtn" id="aG"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.7l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Google-ээр нэвтрэх</button>
   <div class="aor">эсвэл имэйлээр</div>
   <div class="atabs"><button type="button" class="atab on" data-m="up">Бүртгүүлэх</button><button type="button" class="atab" data-m="in">Нэвтрэх</button></div>
@@ -468,7 +468,11 @@ document.addEventListener('keydown',e=>{if(!$('#cards').classList.contains('on')
 const fb=window.firebase;let auth=null,db=null,me=null,udoc=null,unsubU=null,expT=null;
 const P=CFG.plans||[{days:14,label:'2 долоо хоног',price:'3,000₮'},{days:30,label:'1 сар',price:'5,000₮'}];
 const fmt=d=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-const until=()=>udoc&&udoc.paidUntil&&udoc.paidUntil.toDate?udoc.paidUntil.toDate():null;
+const TRIAL_DAYS=3;
+const paidU=()=>udoc&&udoc.paidUntil&&udoc.paidUntil.toDate?udoc.paidUntil.toDate():null;
+const trialU=()=>udoc&&udoc.createdAt&&udoc.createdAt.toDate?new Date(udoc.createdAt.toDate().getTime()+TRIAL_DAYS*864e5):null;
+const until=()=>{const a=paidU(),b=trialU();return a&&b?(a>b?a:b):(a||b)};
+const inTrial=()=>{const a=paidU(),b=trialU(),n=new Date();return !!(b&&b>n&&!(a&&a>n))};
 function lockAll(){if(!UNL)return;W=W.filter(w=>FREE.includes(w.l));DR=DR.filter(d=>FREE.includes(d.l));UNL=false;refresh()}
 async function loadLocked(){try{const s=await db.collection('content').doc('locked').get();if(!s.exists)return;
  if(UNL)return;addData(JSON.parse(s.data().json));UNL=true;refresh()}catch(e){console.log(e)}}
@@ -478,8 +482,8 @@ function checkPaid(){const u=until();clearTimeout(expT);
 function renderAcc(){$('#acc').hidden=!me;if(!me)return;
  $('#myId').textContent=udoc&&udoc.shortId||'…';const u=until(),on=u&&u>new Date();
  $('#stat').className='stat'+(on?' on':'');
- $('#stat').textContent=on?`Идэвхтэй · ${fmt(u)} хүртэл`:(u?`Эрх ${fmt(u)}-нд дууссан`:'Үнэгүй: зөвхөн 1-р хичээл');
- $('#buyTop').textContent=on?'Сунгах':'Эрх авах'}
+ $('#stat').textContent=on?(inTrial()?`Үнэгүй туршилт · ${fmt(u)} хүртэл`:`Идэвхтэй · ${fmt(u)} хүртэл`):(u?`Эрх ${fmt(u)}-нд дууссан`:'Үнэгүй: зөвхөн 1-р хичээл');
+ $('#buyTop').textContent=on&&!inTrial()?'Сунгах':'Эрх авах'}
 const AUTHERR={'auth/email-already-in-use':'Энэ имэйлээр бүртгэл аль хэдийн байна. «Нэвтрэх» хэсгээр орно уу.','auth/invalid-email':'Имэйл хаяг буруу байна.','auth/weak-password':'Нууц үг хамгийн багадаа 6 тэмдэгт байна.','auth/wrong-password':'Нууц үг буруу байна.','auth/user-not-found':'Ийм имэйлтэй бүртгэл олдсонгүй.','auth/invalid-credential':'Имэйл эсвэл нууц үг буруу байна.','auth/invalid-login-credentials':'Имэйл эсвэл нууц үг буруу байна.','auth/too-many-requests':'Хэт олон оролдлого. Түр хүлээгээд дахин оролдоно уу.','auth/account-exists-with-different-credential':'Энэ имэйлээр өөр аргаар бүртгүүлсэн байна. Имэйл, нууц үгээрээ нэвтэрнэ үү.','auth/unauthorized-domain':'Энэ домэйн Firebase-д зөвшөөрөгдөөгүй байна.','auth/network-request-failed':'Интернэт холболтоо шалгана уу.'};
 const aerr=e=>AUTHERR[e&&e.code]||('Алдаа гарлаа: '+(e&&e.message||e));
 async function ensureProfile(u){const ref=db.collection('users').doc(u.uid);const s=await ref.get();if(s.exists&&s.data().shortId)return;
@@ -511,7 +515,7 @@ function openBuy(){if(!me){$('#auth').hidden=false;return}
  $('#bBank').textContent=CFG.bank||'';$('#bAcc').textContent=CFG.account||'';$('#bHolder').textContent=CFG.holder||'';
  $('#bContact').textContent=CFG.contact||'';$('#bId').textContent=sid;$('#bId2').textContent=sid;
  $('#bCount').textContent=`${LOCKED_NW} үг, ${LOCKED_ND} дасгал өгүүлбэр`;
- const u=until();$('#bNow').textContent=u&&u>new Date()?`Одоогийн эрх: ${fmt(u)} хүртэл. Сунгавал энэ хугацаан дээр нэмэгдэнэ.`:'';
+ const u=paidU();$('#bNow').textContent=u&&u>new Date()?`Одоогийн эрх: ${fmt(u)} хүртэл. Сунгавал энэ хугацаан дээр нэмэгдэнэ.`:'';
  $('#bMsg').textContent='';$('#bSent').disabled=false;M.hidden=false}
 $('#bPlans').onclick=e=>{const b=e.target.closest('.plan');if(!b)return;plan=+b.dataset.d;document.querySelectorAll('#bPlans .plan').forEach(x=>x.classList.toggle('on',x===b))};
 $('#buyTop').onclick=openBuy;$('#bClose').onclick=()=>M.hidden=true;M.onclick=e=>{if(e.target===M)M.hidden=true};
