@@ -159,7 +159,7 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
 @media(prefers-reduced-motion:reduce){.flipin{animation:none}.ghostc{transition:none}}
 @media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr)}.info{text-align:center}.opts{grid-template-columns:minmax(0,1fr)}
  table{font-size:14px}.hideS{display:none}}
-.du-code{font:700 46px "Noto Sans",sans-serif;letter-spacing:8px;text-align:center;margin:6px 0 4px}.du-vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}.du-p{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.du-p b{display:block;font-size:22px}.du-p span{color:var(--mute);font-size:13px}.du-p.me{border-color:var(--red)}.du-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.du-bar i{display:block;height:100%;background:var(--red);transition:width .25s}.du-t{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 4px}.du-t i{display:block;height:100%;width:100%;background:var(--jade)}.du-big{font-size:clamp(40px,10vw,64px);text-align:center;margin:14px 0 6px;line-height:1.2}.du-row{display:flex;gap:10px;flex-wrap:wrap}.du-row input{min-height:48px;font:16px "Noto Sans",sans-serif;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 150px}.du-row .b{flex:0 1 auto}.du-res{font-size:28px;font-weight:700;text-align:center;margin:10px 0 0}
+.du-code{font:700 46px "Noto Sans",sans-serif;letter-spacing:8px;text-align:center;margin:6px 0 4px}.du-vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}.du-p{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.du-p b{display:block;font-size:22px}.du-p span{color:var(--mute);font-size:13px}.du-p.me{border-color:var(--red)}.du-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.du-bar i{display:block;height:100%;background:var(--red);transition:width .25s}.du-t{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 4px}.du-t i{display:block;height:100%;width:100%;background:var(--jade)}.du-big{font-size:clamp(40px,10vw,64px);text-align:center;margin:14px 0 6px;line-height:1.2}.du-row{display:flex;gap:10px;flex-wrap:wrap}.du-row input{min-height:48px;font:16px "Noto Sans",sans-serif;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 150px}.du-row .b{flex:0 1 auto}.du-res{font-size:28px;font-weight:700;text-align:center;margin:10px 0 0}.du-lv{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}.du-lv b{font-size:18px}.du-top{margin-top:10px}.du-top div{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line)}.du-top div.me{font-weight:700;color:var(--red)}.du-up{font-size:20px;font-weight:700;text-align:center;color:var(--red);margin:10px 0}
 </style>
 </head>
 <body>
@@ -552,15 +552,35 @@ const duPaid=()=>{const u=until();return !!(me&&u&&u>new Date()&&UNL)};
 const duName=()=>{let n='';try{n=(localStorage.getItem('hanzName')||'').trim()}catch(e){}return n.slice(0,20)||('ID '+(udoc&&udoc.shortId||''))};
 const duMsg=(t,bad)=>{const m=$('#duM');if(m){m.className='bmsg'+(bad?' bad':'');m.textContent=t}};
 const duQS=new URLSearchParams(location.search).get('duel');
+let duSt=null,duStU=null;
+const duLv=w=>{let n=1;while(n*(n+1)/2<=w)n++;return n};
+const DUT=['Эхлэгч','Сурагч','Оюутан','Мэргэжилтэн','Мэргэн','Багш','Мастер','Их мастер','Аварга'];
+const duTitle=n=>DUT[Math.min(n,DUT.length)-1];
+const duW=()=>(duSt&&duSt.wins)||0;
+async function duLoadSt(){if(!me)return null;const u=me.uid;try{const x=await db.collection('stats').doc(u).get();duSt=x.exists?x.data():{wins:0,games:0}}catch(e){console.log(e);duSt=duSt||{wins:0,games:0}}duStU=u;return duSt}
+function duLvHTML(){if(!duSt)return '<div class="du-lv meta">Түвшин ачаалж байна…</div>';const w=duW(),n=duLv(w),a=(n-1)*n/2,b=n*(n+1)/2;
+ return `<div class="du-lv"><div><b>Түвшин ${n}</b> · ${duTitle(n)}</div><div class="meta">${w} ялалт · ${duSt.games||0} тоглолт · дараагийн түвшин хүртэл ${b-w} ялалт</div><div class="du-bar"><i style="width:${(w-a)/(b-a)*100}%"></i></div></div>`}
+async function duTop(){const e=$('#duTop');if(!e)return;e.innerHTML='<p class="meta">Ачаалж байна…</p>';
+ try{const q=await db.collection('stats').orderBy('wins','desc').limit(10).get();
+  e.innerHTML=q.empty?'<p class="meta">Одоогоор ялалт байхгүй.</p>':'<div class="du-top">'+q.docs.map((d,i)=>{const x=d.data();return `<div${me&&d.id===me.uid?' class="me"':''}><span>${i+1}. ${esc(x.name||'—')}</span><span>Түв ${duLv(x.wins||0)} · ${x.wins||0} ялалт</span></div>`}).join('')+'</div>'}
+ catch(err){console.log(err);e.innerHTML='<p class="meta">Ачаалж чадсангүй.</p>'}}
+async function duClaim(code,won){try{const st=await duLoadSt()||{wins:0,games:0};const before=duLv(st.wins||0);
+ const nw={wins:(st.wins||0)+(won?1:0),games:(st.games||0)+1,last:code,name:duName()};
+ const b=db.batch();b.set(db.collection('duels').doc(code).collection('claim').doc(me.uid),{});b.set(db.collection('stats').doc(me.uid),nw);await b.commit();
+ duSt=nw;const after=duLv(nw.wins);const e=$('#duUp');
+ if(e)e.innerHTML=after>before?`<div class="du-up">🎉 Түвшин ахилаа! Түвшин ${after} · ${duTitle(after)}</div>`:won?`<p class="meta" style="text-align:center">+1 ялалт · дараагийн түвшин хүртэл ${after*(after+1)/2-nw.wins} ялалт</p>`:''}
+ catch(e){console.log(e)}}
 function duStop(){if(!du)return;clearTimeout(du.to);clearTimeout(du.wt);du.unsubD&&du.unsubD();du.unsubP&&du.unsubP();du=null}
 function duLobby(msg,bad){duStop();
  if(!me){dv().innerHTML=`<p><b>1 vs 1</b>: найзтайгаа ижил 10 асуултад зэрэг хариулж өрсөлдөнө. Тоглохын тулд нэвтэрнэ үү.</p><div class="btns"><button class="b red" data-a="auth">Нэвтрэх</button></div>`;return}
  if(!duPaid()){dv().innerHTML=`<p><b>1 vs 1</b>: найзтайгаа ижил 10 асуултад зэрэг хариулж өрсөлдөнө. Энэ боломж эрхтэй хэрэглэгчдэд нээлттэй.</p><div class="btns"><button class="b red" data-a="buy">Эрх авах</button></div>`;return}
- dv().innerHTML=`<label class="fl">Таны нэр (өрсөлдөгчид харагдана)<input id="duN" maxlength="20" value="${esc(duName())}"></label>
+ if(duStU!==me.uid){duSt=null;duLoadSt().then(()=>{const e=$('#duLv');if(e)e.innerHTML=duLvHTML()})}
+ dv().innerHTML=`<div id="duLv">${duLvHTML()}</div><label class="fl">Таны нэр (өрсөлдөгчид харагдана)<input id="duN" maxlength="20" value="${esc(duName())}"></label>
  <div class="btns"><button class="b red" data-a="new">Өрөө үүсгэх</button></div>
  <div class="aor" style="margin:18px 0 10px">эсвэл найзынхаа өрөөнд нэгдэх</div>
  <div class="du-row"><input id="duC" inputmode="numeric" maxlength="6" placeholder="6 оронтой код" value="${esc(duQS||'')}"><button class="b" data-a="join">Нэгдэх</button></div>
- <div class="bmsg${bad?' bad':''}" id="duM" role="status">${esc(msg||'')}</div>`}
+ <div class="bmsg${bad?' bad':''}" id="duM" role="status">${esc(msg||'')}</div>
+ <div class="btns" style="margin-top:14px"><button class="b" data-a="top">Шилдэг 10</button></div><div id="duTop"></div>`}
 function duSaveName(){const i=$('#duN');if(!i)return;try{localStorage.setItem('hanzName',i.value.trim().slice(0,20))}catch(e){}}
 function duBuild(){const ws=shuffle(W.filter(w=>isOpen(w.l)));const pick=[],seenH=new Set(),seenM=new Set();
  for(const w of ws){if(pick.length>=DQ)break;if(seenH.has(w.h)||seenM.has(w.m))continue;seenH.add(w.h);seenM.add(w.m);pick.push(w)}
@@ -592,12 +612,13 @@ function duWatch(code,host,qs){duStop();du={code,host,qs,i:-1,s:0,n:0,opp:{n:0,s
   du.oppName=(host?d.gName:d.hName)||'Өрсөлдөгч';
   if(d.status==='cancel'){duLobby('Өрөө хаагдлаа.');return}
   if(d.status==='play'&&du.state==='wait'){const ou=host?d.guest:d.host;
+   db.collection('stats').doc(ou).get().then(x=>{if(du){du.oppLv=duLv((x.data()||{}).wins||0);duHud()}}).catch(e=>console.log(e));
    du.unsubP=db.collection('duels').doc(code).collection('p').doc(ou).onSnapshot(p=>{if(!du)return;du.opp=p.data()||{n:0,s:0,done:false};duHud();if(du.state==='fin')duCheck()},e=>console.log(e));
    duCountdown()}},e=>{console.log(e);duLobby('Холболт тасарлаа.',1)})}
 function duPut(){if(!du)return;db.collection('duels').doc(du.code).collection('p').doc(me.uid).set({n:du.n,s:du.s,done:du.n>=DQ||du.state==='fin',name:duName()}).catch(e=>console.log(e))}
 function duHudHTML(){const o=du.opp||{};return `<div class="du-vs" id="duHud">
- <div class="du-p me">${esc(duName())}<b>${du.s}</b><span>${du.n}/${DQ}</span><div class="du-bar"><i style="width:${du.n/DQ*100}%"></i></div></div>
- <div class="du-p">${esc(du.oppName)}<b>${o.s||0}</b><span>${o.n||0}/${DQ}${o.done?' · дууссан':''}</span><div class="du-bar"><i style="width:${(o.n||0)/DQ*100}%"></i></div></div></div>`}
+ <div class="du-p me">Түв ${duLv(duW())} · ${esc(duName())}<b>${du.s}</b><span>${du.n}/${DQ}</span><div class="du-bar"><i style="width:${du.n/DQ*100}%"></i></div></div>
+ <div class="du-p">${du.oppLv?'Түв '+du.oppLv+' · ':''}${esc(du.oppName)}<b>${o.s||0}</b><span>${o.n||0}/${DQ}${o.done?' · дууссан':''}</span><div class="du-bar"><i style="width:${(o.n||0)/DQ*100}%"></i></div></div></div>`}
 function duHud(){const h=$('#duHud');if(h&&du)h.outerHTML=duHudHTML()}
 function duCountdown(){du.state='cd';duPut();let c=3;
  const draw=()=>{if(!du||du.state!=='cd')return;dv().innerHTML=duHudHTML()+`<p style="text-align:center">Тоглолт эхэлж байна</p><div class="du-big">${c}</div>`;
@@ -621,11 +642,11 @@ function duFinish(){du.state='fin';duPut();
 function duCheck(){if(du&&du.state==='fin'&&du.opp&&du.opp.done)duResult(false)}
 function duResult(timeout){clearTimeout(du.wt);du.state='end';const a=du.s,b=(du.opp&&du.opp.s)||0;
  const r=timeout?'Өрсөлдөгч тоглолтоо дуусгасангүй':a>b?'Та яллаа! 🎉':a<b?`${esc(du.oppName)} яллаа`:'Тэнцлээ';
- dv().innerHTML=duHudHTML()+`<div class="du-res">${r}</div><p style="text-align:center">${a} : ${b}</p><div class="btns"><button class="b red" data-a="lobby">Дахин тоглох</button></div>`;
- du.unsubD&&du.unsubD();du.unsubD=null}
+ dv().innerHTML=duHudHTML()+`<div class="du-res">${r}</div><p style="text-align:center">${a} : ${b}</p><div id="duUp"></div><div class="btns"><button class="b red" data-a="lobby">Дахин тоглох</button></div>`;
+ du.unsubD&&du.unsubD();du.unsubD=null;duClaim(du.code,!timeout&&a>b)}
 $('#duel').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='auth')$('#auth').hidden=false;else if(a==='buy')openBuy();else if(a==='new')duCreate();else if(a==='join')duJoin();
- else if(a==='opt')duAnswer(+b.dataset.k);else if(a==='lobby')duLobby();
+ else if(a==='opt')duAnswer(+b.dataset.k);else if(a==='lobby')duLobby();else if(a==='top')duTop();
  else if(a==='quit'){if(du){du.state='fin';duPut()}duLobby('Та тоглолтоос гарлаа.')}
  else if(a==='cancel'){const c=du&&du.code;duStop();if(c)db.collection('duels').doc(c).update({status:'cancel'}).catch(e=>console.log(e));duLobby()}
  else if(a==='copy')copy(b.dataset.v,b);
