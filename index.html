@@ -159,7 +159,7 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
 @media(prefers-reduced-motion:reduce){.flipin{animation:none}.ghostc{transition:none}}
 @media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr)}.info{text-align:center}.opts{grid-template-columns:minmax(0,1fr)}
  table{font-size:14px}.hideS{display:none}}
-.du-code{font:700 46px "Noto Sans",sans-serif;letter-spacing:8px;text-align:center;margin:6px 0 4px}.du-vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}.du-p{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.du-p b{display:block;font-size:22px}.du-p span{color:var(--mute);font-size:13px}.du-p.me{border-color:var(--red)}.du-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.du-bar i{display:block;height:100%;background:var(--red);transition:width .25s}.du-t{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 4px}.du-t i{display:block;height:100%;width:100%;background:var(--jade)}.du-big{font-size:clamp(40px,10vw,64px);text-align:center;margin:14px 0 6px;line-height:1.2}.du-row{display:flex;gap:10px;flex-wrap:wrap}.du-row input{min-height:48px;font:16px "Noto Sans",sans-serif;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 150px}.du-row .b{flex:0 1 auto}.du-res{font-size:28px;font-weight:700;text-align:center;margin:10px 0 0}.du-lv{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}.du-lv b{font-size:18px}.du-top{margin-top:10px}.du-top div{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line)}.du-top div.me{font-weight:700;color:var(--red)}.du-up{font-size:20px;font-weight:700;text-align:center;color:var(--red);margin:10px 0}
+.du-code{font:700 46px "Noto Sans",sans-serif;letter-spacing:8px;text-align:center;margin:6px 0 4px}.du-vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}.du-p{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.du-p b{display:block;font-size:22px}.du-p span{color:var(--mute);font-size:13px}.du-p.me{border-color:var(--red)}.du-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.du-bar i{display:block;height:100%;background:var(--red);transition:width .25s}.du-t{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 4px}.du-t i{display:block;height:100%;width:100%;background:var(--jade)}.du-big{font-size:clamp(40px,10vw,64px);text-align:center;margin:14px 0 6px;line-height:1.2}.du-row{display:flex;gap:10px;flex-wrap:wrap}.du-row input{min-height:48px;font:16px "Noto Sans",sans-serif;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 150px}.du-row .b{flex:0 1 auto}.du-res{font-size:28px;font-weight:700;text-align:center;margin:10px 0 0}.du-lv{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}.du-lv b{font-size:18px}.du-top{margin-top:10px}.du-top div{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line)}.du-top div.me{font-weight:700;color:var(--red)}.du-inv{position:fixed;left:12px;right:12px;bottom:16px;z-index:60;max-width:480px;margin:0 auto;background:var(--card);color:var(--ink);border:2px solid var(--red);border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.3)}.du-inv[hidden]{display:none}.du-top .b{min-height:36px;padding:0 14px}.du-up{font-size:20px;font-weight:700;text-align:center;color:var(--red);margin:10px 0}
 </style>
 </head>
 <body>
@@ -493,7 +493,7 @@ function renderAcc(){$('#acc').hidden=!me;if(!me)return;
  $('#stat').className='stat'+(on?' on':'');
  $('#stat').textContent=on?(inTrial()?`Үнэгүй туршилт · ${fmt(u)} хүртэл`:`Идэвхтэй · ${fmt(u)} хүртэл`):(u?`Эрх ${fmt(u)}-нд дууссан`:'Үнэгүй: зөвхөн 1-р хичээл');
  $('#buyTop').textContent=on&&!inTrial()?'Сунгах':'Эрх авах';
- if(!du&&$('#duel').classList.contains('on'))duLobby()}
+ duInvWatch();if(!du&&$('#duel').classList.contains('on'))duLobby()}
 const AUTHERR={'auth/email-already-in-use':'Энэ имэйлээр бүртгэл аль хэдийн байна. «Нэвтрэх» хэсгээр орно уу.','auth/invalid-email':'Имэйл хаяг буруу байна.','auth/weak-password':'Нууц үг хамгийн багадаа 6 тэмдэгт байна.','auth/wrong-password':'Нууц үг буруу байна.','auth/user-not-found':'Ийм имэйлтэй бүртгэл олдсонгүй.','auth/invalid-credential':'Имэйл эсвэл нууц үг буруу байна.','auth/invalid-login-credentials':'Имэйл эсвэл нууц үг буруу байна.','auth/too-many-requests':'Хэт олон оролдлого. Түр хүлээгээд дахин оролдоно уу.','auth/account-exists-with-different-credential':'Энэ имэйлээр өөр аргаар бүртгүүлсэн байна. Имэйл, нууц үгээрээ нэвтэрнэ үү.','auth/unauthorized-domain':'Энэ домэйн Firebase-д зөвшөөрөгдөөгүй байна.','auth/network-request-failed':'Интернэт холболтоо шалгана уу.'};
 const aerr=e=>AUTHERR[e&&e.code]||('Алдаа гарлаа: '+(e&&e.message||e));
 async function ensureProfile(u){const ref=db.collection('users').doc(u.uid);const s=await ref.get();if(s.exists&&s.data().shortId)return;
@@ -580,7 +580,8 @@ function duLobby(msg,bad){duStop();
  <div class="aor" style="margin:18px 0 10px">эсвэл найзынхаа өрөөнд нэгдэх</div>
  <div class="du-row"><input id="duC" inputmode="numeric" maxlength="6" placeholder="6 оронтой код" value="${esc(duQS||'')}"><button class="b" data-a="join">Нэгдэх</button></div>
  <div class="bmsg${bad?' bad':''}" id="duM" role="status">${esc(msg||'')}</div>
- <div class="btns" style="margin-top:14px"><button class="b" data-a="top">Шилдэг 10</button></div><div id="duTop"></div>`}
+ <div class="aor" style="margin:18px 0 10px">Онлайн тоглогчид</div><div id="duOn"></div><div class="btns"><button class="b" data-a="onl">Шинэчлэх</button></div>
+ <div class="btns" style="margin-top:14px"><button class="b" data-a="top">Шилдэг 10</button></div><div id="duTop"></div>`;duOnline()}
 function duSaveName(){const i=$('#duN');if(!i)return;try{localStorage.setItem('hanzName',i.value.trim().slice(0,20))}catch(e){}}
 function duBuild(){const ws=shuffle(W.filter(w=>isOpen(w.l)));const pick=[],seenH=new Set(),seenM=new Set();
  for(const w of ws){if(pick.length>=DQ)break;if(seenH.has(w.h)||seenM.has(w.m))continue;seenH.add(w.h);seenM.add(w.m);pick.push(w)}
@@ -620,8 +621,8 @@ function duAgainCheck(){if(!du)return;const nx=(du.opp&&du.opp.next)||'';
   if(du.state==='again'&&!du.joining){du.joining=true;duAgMsg('Холбогдож байна…');duJoinCode(nx).catch(e=>{console.log(e);if(du){du.joining=false;duAgMsg('Нэгдэж чадсангүй.')}})}
   else if(du.state==='end')duAgMsg(`${du.oppName} дахин тоглохыг хүсэж байна!`);return}
  if(du.host&&nx==='want'&&du.state==='end')duAgMsg(`${du.oppName} дахин тоглохыг хүсэж байна!`)}
-function duWatch(code,host,qs,re){duStop();du={code,host,qs,i:-1,s:0,n:0,opp:{n:0,s:0,done:false},oppName:re||'',state:'wait'};
- if(host&&re){dv().innerHTML=`<p style="text-align:center">Өрсөлдөгчөө хүлээж байна…</p><p class="meta" style="text-align:center">Тэр «Дахин тоглох» дармагц тоглолт эхэлнэ.</p><div class="btns"><button class="b" data-a="cancel">Цуцлах</button></div>`}
+function duWatch(code,host,qs,re,sub){duStop();du={code,host,qs,i:-1,s:0,n:0,opp:{n:0,s:0,done:false},oppName:re||'',state:'wait'};
+ if(host&&re){dv().innerHTML=`<p style="text-align:center">Өрсөлдөгчөө хүлээж байна…</p><p class="meta" style="text-align:center">${sub||'Тэр «Дахин тоглох» дармагц тоглолт эхэлнэ.'}</p><div class="btns"><button class="b" data-a="cancel">Цуцлах</button></div>`}
  else if(host){const link=location.origin+location.pathname+'?duel='+code;
   dv().innerHTML=`<p style="text-align:center">Энэ кодыг найздаа өгнө үү:</p><div class="du-code">${code}</div>
   <div class="btns"><button class="b" data-a="copy" data-v="${code}">Код хуулах</button><button class="b" data-a="share" data-v="${esc(link)}">Холбоос илгээх</button></div>
@@ -663,9 +664,39 @@ function duResult(timeout){clearTimeout(du.wt);du.state='end';const a=du.s,b=(du
  const r=timeout?'Өрсөлдөгч тоглолтоо дуусгасангүй':a>b?'Та яллаа! 🎉':a<b?`${esc(du.oppName)} яллаа`:'Тэнцлээ';
  dv().innerHTML=duHudHTML()+`<div class="du-res">${r}</div><p style="text-align:center">${a} : ${b}</p><div id="duUp"></div><div class="btns"><button class="b red" data-a="again">Дахин тоглох</button><button class="b" data-a="lobby">Гарах</button></div><p class="meta" id="duAg" style="text-align:center"></p>`;
  du.unsubD&&du.unsubD();du.unsubD=null;duClaim(du.code,!timeout&&a>b);duAgainCheck()}
+/* онлайн ба урилга */
+let duInvU=null,duInvUn=null,duInvSeen='',duHb=null;
+function duBeat(){if(!me||!duPaid()||document.visibilityState!=='visible')return;
+ const go=()=>me&&db.collection('online').doc(me.uid).set({name:duName(),lv:duLv(duW()),t:fb.firestore.FieldValue.serverTimestamp()}).catch(e=>console.log(e));
+ if(duStU!==me.uid)duLoadSt().then(go);else go()}
+function duInvWatch(){const u=me&&duPaid()?me.uid:null;if(u===duInvU)return;
+ duInvUn&&duInvUn();duInvUn=null;duInvU=u;clearInterval(duHb);duHb=null;if(!u)return;
+ duBeat();duHb=setInterval(duBeat,60000);
+ duInvUn=db.collection('invites').doc(u).onSnapshot(x=>{const d=x.data();if(!d||!d.t||d.code===duInvSeen)return;
+  if(Math.abs(Date.now()-d.t.toMillis())>180000)return;
+  if(du&&['cd','play','fin'].includes(du.state))return;
+  duInvSeen=d.code;duInvShow(d)},e=>console.log(e))}
+document.addEventListener('visibilitychange',duBeat);
+function duInvShow(d){let b=$('#duInv');if(!b){b=document.createElement('div');b.id='duInv';b.className='du-inv';b.setAttribute('role','alert');document.body.appendChild(b)}
+ b.innerHTML=`<div><b>${esc(d.name||'Тоглогч')}</b> таныг 1 vs 1 тоглоход урьж байна</div><div class="btns"><button class="b red" data-i="acc">Тоглох</button><button class="b" data-i="dec">Дараа</button></div>`;
+ b.hidden=false;
+ b.onclick=async e=>{const x=e.target.closest('[data-i]');if(!x)return;b.hidden=true;db.collection('invites').doc(me.uid).delete().catch(()=>{});
+  if(x.dataset.i!=='acc')return;const t=document.querySelector('.tab[data-t="duel"]');if(t)t.click();
+  duStop();dv().innerHTML='<p style="text-align:center">Холбогдож байна…</p>';
+  try{await duJoinCode(d.code)}catch(err){console.log(err);duLobby('Урилгын хугацаа дууссан эсвэл цуцлагдсан байна.',1)}}}
+async function duOnline(){const e=$('#duOn');if(!e||!me)return;e.innerHTML='<p class="meta">Ачаалж байна…</p>';
+ try{const q=await db.collection('online').where('t','>',fb.firestore.Timestamp.fromMillis(Date.now()-180000)).orderBy('t','desc').limit(20).get();
+  const rows=q.docs.filter(d=>d.id!==me.uid);
+  e.innerHTML=rows.length?'<div class="du-top">'+rows.map(d=>{const x=d.data();return `<div><span>${esc(x.name||'—')} · Түв ${x.lv||1}</span><button class="b" data-a="inv" data-u="${d.id}" data-n="${esc(x.name||'')}">Урих</button></div>`}).join('')+'</div>':'<p class="meta">Одоогоор өөр хүн онлайн алга. Хэсэг хугацааны дараа «Шинэчлэх» дарна уу.</p>'}
+ catch(err){console.log(err);e.innerHTML='<p class="meta">Ачаалж чадсангүй.</p>'}}
+async function duInvite(uid,name){duSaveName();duMsg('Урилга илгээж байна…');const qs=duBuild();const code=await duNewRoom(qs);
+ if(!code){duMsg('Алдаа гарлаа. Дахин оролдоно уу.',1);return}
+ try{await db.collection('invites').doc(uid).set({from:me.uid,name:duName(),code,t:fb.firestore.FieldValue.serverTimestamp()})}
+ catch(e){console.log(e);db.collection('duels').doc(code).update({status:'cancel'}).catch(()=>{});duMsg('Урилга илгээж чадсангүй.',1);return}
+ duWatch(code,true,qs,name||'Өрсөлдөгч',`${esc(name||'Өрсөлдөгч')}-д урилга илгээлээ. Тэр «Тоглох» дармагц тоглолт эхэлнэ.`)}
 $('#duel').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='auth')$('#auth').hidden=false;else if(a==='buy')openBuy();else if(a==='new')duCreate();else if(a==='join')duJoin();
- else if(a==='opt')duAnswer(+b.dataset.k);else if(a==='again')duAgain();else if(a==='lobby'){if(du&&(du.state==='end'||du.state==='again')){du.next='bye';duPut()}duLobby()}else if(a==='top')duTop();
+ else if(a==='opt')duAnswer(+b.dataset.k);else if(a==='again')duAgain();else if(a==='lobby'){if(du&&(du.state==='end'||du.state==='again')){du.next='bye';duPut()}duLobby()}else if(a==='top')duTop();else if(a==='onl')duOnline();else if(a==='inv'){b.disabled=true;duInvite(b.dataset.u,b.dataset.n)}
  else if(a==='quit'){if(du){du.state='fin';duPut()}duLobby('Та тоглолтоос гарлаа.')}
  else if(a==='cancel'){const c=du&&du.code;duStop();if(c)db.collection('duels').doc(c).update({status:'cancel'}).catch(e=>console.log(e));duLobby()}
  else if(a==='copy')copy(b.dataset.v,b);
