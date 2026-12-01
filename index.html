@@ -19,6 +19,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
 <script src="config.js"></script>
 <title>Ханз цээжлэх — хятад хэл монголоор сурах</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -241,7 +242,7 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
   <h2 id="aT">Ханз цээжлэх</h2>
   <p>Хятад хэлийг анхнаас нь монголоор сур: 450 үг, пиньинь, дуудлага, ханз бичих, жишээ өгүүлбэр, 280 гаруй дасгал. 1-р хичээл үнэгүй.</p>
   <p>Шинээр бүртгүүлбэл <b>бүх хичээлийг 3 хоног үнэгүй</b> үзнэ. Бүртгүүлэхэд таньд өөрийн ID олгогдоно.</p>
-  <button type="button" class="gbtn" id="aG"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.7l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Google-ээр нэвтрэх</button>
+  <div id="aGsi" style="display:flex;justify-content:center;min-height:44px;margin:4px 0 12px"></div>
   <div class="aor">эсвэл имэйлээр</div>
   <div class="atabs"><button type="button" class="atab on" data-m="up">Бүртгүүлэх</button><button type="button" class="atab" data-m="in">Нэвтрэх</button></div>
   <form id="aForm">
@@ -480,6 +481,7 @@ function checkPaid(){const u=until();clearTimeout(expT);
  if(u&&u>new Date()){loadLocked();const ms=u-new Date();if(ms<2147483647)expT=setTimeout(()=>{lockAll();renderAcc()},ms+1000)}
  else lockAll()}
 function renderAcc(){$('#acc').hidden=!me;if(!me)return;
+ if(udoc&&udoc.shortId){$('#bId').textContent=udoc.shortId;$('#bId2').textContent=udoc.shortId}
  $('#myId').textContent=udoc&&udoc.shortId||'…';const u=until(),on=u&&u>new Date();
  $('#stat').className='stat'+(on?' on':'');
  $('#stat').textContent=on?(inTrial()?`Үнэгүй туршилт · ${fmt(u)} хүртэл`:`Идэвхтэй · ${fmt(u)} хүртэл`):(u?`Эрх ${fmt(u)}-нд дууссан`:'Үнэгүй: зөвхөн 1-р хичээл');
@@ -497,12 +499,11 @@ document.querySelectorAll('#auth .atab').forEach(b=>b.onclick=()=>setAMode(b.dat
 $('#aForm').onsubmit=async e=>{e.preventDefault();const em=$('#aEm').value.trim(),pw=$('#aPw').value;$('#aMsg').className='bmsg';$('#aMsg').textContent='Түр хүлээнэ үү…';$('#aGo').disabled=true;
  try{if(aMode==='up')await auth.createUserWithEmailAndPassword(em,pw);else await auth.signInWithEmailAndPassword(em,pw);$('#aMsg').textContent=''}
  catch(err){$('#aMsg').className='bmsg bad';$('#aMsg').textContent=aerr(err)}$('#aGo').disabled=false};
-$('#aG').onclick=async()=>{$('#aMsg').className='bmsg';$('#aMsg').textContent='Түр хүлээнэ үү…';$('#aG').disabled=true;
- const p=new fb.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
- try{await auth.signInWithPopup(p);$('#aMsg').textContent=''}
- catch(err){if(err&&(err.code==='auth/popup-blocked'||err.code==='auth/operation-not-supported-in-this-environment')){try{await auth.signInWithRedirect(p);return}catch(e2){err=e2}}
-  if(err&&(err.code==='auth/popup-closed-by-user'||err.code==='auth/cancelled-popup-request')){$('#aMsg').textContent=''}else{$('#aMsg').className='bmsg bad';$('#aMsg').textContent=aerr(err)}}
- $('#aG').disabled=false};
+function gsiInit(){if(!(window.google&&google.accounts&&google.accounts.id&&auth))return setTimeout(gsiInit,300);
+ google.accounts.id.initialize({client_id:'268180219795-2sj9j1ut0rvs3uatucc4an2nemq55bmn.apps.googleusercontent.com',ux_mode:'popup',callback:async r=>{$('#aMsg').className='bmsg';$('#aMsg').textContent='Түр хүлээнэ үү…';
+  try{await auth.signInWithCredential(fb.auth.GoogleAuthProvider.credential(r.credential));$('#aMsg').textContent=''}catch(err){$('#aMsg').className='bmsg bad';$('#aMsg').textContent=aerr(err)}}});
+ google.accounts.id.renderButton($('#aGsi'),{theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:'mn',width:300})}
+gsiInit();
 $('#aForgot').onclick=async()=>{const em=$('#aEm').value.trim();if(!em){$('#aMsg').className='bmsg bad';$('#aMsg').textContent='Эхлээд имэйлээ бичнэ үү.';return}
  try{await auth.sendPasswordResetEmail(em);$('#aMsg').className='bmsg ok';$('#aMsg').textContent='Нууц үг сэргээх холбоос имэйлээр илгээгдлээ.'}catch(err){$('#aMsg').className='bmsg bad';$('#aMsg').textContent=aerr(err)}};
 $('#logout').onclick=()=>auth&&auth.signOut();
