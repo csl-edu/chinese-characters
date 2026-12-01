@@ -159,6 +159,7 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
 @media(prefers-reduced-motion:reduce){.flipin{animation:none}.ghostc{transition:none}}
 @media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr)}.info{text-align:center}.opts{grid-template-columns:minmax(0,1fr)}
  table{font-size:14px}.hideS{display:none}}
+.du-code{font:700 46px "Noto Sans",sans-serif;letter-spacing:8px;text-align:center;margin:6px 0 4px}.du-vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}.du-p{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.du-p b{display:block;font-size:22px}.du-p span{color:var(--mute);font-size:13px}.du-p.me{border-color:var(--red)}.du-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.du-bar i{display:block;height:100%;background:var(--red);transition:width .25s}.du-t{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 4px}.du-t i{display:block;height:100%;width:100%;background:var(--jade)}.du-big{font-size:clamp(40px,10vw,64px);text-align:center;margin:14px 0 6px;line-height:1.2}.du-row{display:flex;gap:10px;flex-wrap:wrap}.du-row input{min-height:48px;font:16px "Noto Sans",sans-serif;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 150px}.du-row .b{flex:0 1 auto}.du-res{font-size:28px;font-weight:700;text-align:center;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -181,6 +182,7 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
   <button class="tab" data-t="write">Бичих</button>
   <button class="tab" data-t="drill">Дасгал</button>
   <button class="tab" data-t="list">Жагсаалт</button>
+  <button class="tab" data-t="duel">1 vs 1</button>
  </div>
 
  <section class="panel on" id="cards">
@@ -227,6 +229,11 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
    <select id="dMode" aria-label="Дасгалын төрөл"><option value="o">Үг эрэмбэлэх (монгол → хятад)</option><option value="t">Орчуулах (хятад → монгол)</option></select></span></div>
   <div class="card" id="dCard"></div>
   <details class="all"><summary>Энэ хичээлийн бүх өгүүлбэр</summary><ol id="dAll"></ol></details>
+ </section>
+
+ <section class="panel" id="duel">
+  <div class="card" id="dv"></div>
+  <p class="note">Найзтайгаа ижил 10 асуултад зэрэг хариулна. Асуулт бүрт 10 секунд. Зөв хариулт 100 оноо, хурдан хариулбал +50 хүртэл нэмэлт оноо.</p>
  </section>
 
  <section class="panel" id="list">
@@ -314,7 +321,7 @@ function chips(){
  $('#chips').innerHTML=`<button class="chip${all?' on':''}" data-l="all">Бүгд</button>`+c;
  
 }
-function refresh(){S.sel=S.sel.filter(isOpen);if(!S.sel.length)S.sel=[1];chips();cQ=[];newCard();qNew();wNew();dOpts();list()}
+function refresh(){S.sel=S.sel.filter(isOpen);if(!S.sel.length)S.sel=[1];chips();cQ=[];newCard();qNew();wNew();dOpts();list();if(!du&&$('#duel').classList.contains('on'))duLobby()}
 $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.l;
  if(v!=='all'&&!isOpen(+v)){openBuyOrAuth();return}
  if(v==='all'){const o=openL();S.sel=o.every(n=>S.sel.includes(n))?[1]:o}
@@ -460,7 +467,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id===b.dataset.t));
- if(b.dataset.t==='list')list();if(b.dataset.t==='write')requestAnimationFrame(fit)};
+ if(b.dataset.t==='list')list();if(b.dataset.t==='duel'&&!du)duLobby();if(b.dataset.t==='write')requestAnimationFrame(fit)};
 document.addEventListener('keydown',e=>{if(!$('#cards').classList.contains('on')||/INPUT|SELECT/.test(e.target.tagName))return;
  if(e.code==='Space'){e.preventDefault();flipped?say(cur.h):flip()}
  else if(flipped&&e.key==='ArrowRight')grade(1);else if(flipped&&e.key==='ArrowLeft')grade(0)});
@@ -485,7 +492,8 @@ function renderAcc(){$('#acc').hidden=!me;if(!me)return;
  $('#myId').textContent=udoc&&udoc.shortId||'…';const u=until(),on=u&&u>new Date();
  $('#stat').className='stat'+(on?' on':'');
  $('#stat').textContent=on?(inTrial()?`Үнэгүй туршилт · ${fmt(u)} хүртэл`:`Идэвхтэй · ${fmt(u)} хүртэл`):(u?`Эрх ${fmt(u)}-нд дууссан`:'Үнэгүй: зөвхөн 1-р хичээл');
- $('#buyTop').textContent=on&&!inTrial()?'Сунгах':'Эрх авах'}
+ $('#buyTop').textContent=on&&!inTrial()?'Сунгах':'Эрх авах';
+ if(!du&&$('#duel').classList.contains('on'))duLobby()}
 const AUTHERR={'auth/email-already-in-use':'Энэ имэйлээр бүртгэл аль хэдийн байна. «Нэвтрэх» хэсгээр орно уу.','auth/invalid-email':'Имэйл хаяг буруу байна.','auth/weak-password':'Нууц үг хамгийн багадаа 6 тэмдэгт байна.','auth/wrong-password':'Нууц үг буруу байна.','auth/user-not-found':'Ийм имэйлтэй бүртгэл олдсонгүй.','auth/invalid-credential':'Имэйл эсвэл нууц үг буруу байна.','auth/invalid-login-credentials':'Имэйл эсвэл нууц үг буруу байна.','auth/too-many-requests':'Хэт олон оролдлого. Түр хүлээгээд дахин оролдоно уу.','auth/account-exists-with-different-credential':'Энэ имэйлээр өөр аргаар бүртгүүлсэн байна. Имэйл, нууц үгээрээ нэвтэрнэ үү.','auth/unauthorized-domain':'Энэ домэйн Firebase-д зөвшөөрөгдөөгүй байна.','auth/network-request-failed':'Интернэт холболтоо шалгана уу.'};
 const aerr=e=>AUTHERR[e&&e.code]||('Алдаа гарлаа: '+(e&&e.message||e));
 async function ensureProfile(u){const ref=db.collection('users').doc(u.uid);const s=await ref.get();if(s.exists&&s.data().shortId)return;
@@ -536,6 +544,93 @@ else{try{fb.initializeApp(CFG.firebase);auth=fb.auth();db=fb.firestore();
   try{await ensureProfile(u)}catch(e){console.log(e)}
   unsubU=db.collection('users').doc(u.uid).onSnapshot(s=>{udoc=s.data()||{};renderAcc();checkPaid()},e=>console.log(e))})}
  catch(e){console.log(e);$('#offline').hidden=false}}
+
+/* ---------- 1 vs 1 ---------- */
+const DQ=10,DT=10000;let du=null;
+const dv=()=>$('#dv');
+const duPaid=()=>{const u=until();return !!(me&&u&&u>new Date()&&UNL)};
+const duName=()=>{let n='';try{n=(localStorage.getItem('hanzName')||'').trim()}catch(e){}return n.slice(0,20)||('ID '+(udoc&&udoc.shortId||''))};
+const duMsg=(t,bad)=>{const m=$('#duM');if(m){m.className='bmsg'+(bad?' bad':'');m.textContent=t}};
+const duQS=new URLSearchParams(location.search).get('duel');
+function duStop(){if(!du)return;clearTimeout(du.to);clearTimeout(du.wt);du.unsubD&&du.unsubD();du.unsubP&&du.unsubP();du=null}
+function duLobby(msg,bad){duStop();
+ if(!me){dv().innerHTML=`<p><b>1 vs 1</b>: найзтайгаа ижил 10 асуултад зэрэг хариулж өрсөлдөнө. Тоглохын тулд нэвтэрнэ үү.</p><div class="btns"><button class="b red" data-a="auth">Нэвтрэх</button></div>`;return}
+ if(!duPaid()){dv().innerHTML=`<p><b>1 vs 1</b>: найзтайгаа ижил 10 асуултад зэрэг хариулж өрсөлдөнө. Энэ боломж эрхтэй хэрэглэгчдэд нээлттэй.</p><div class="btns"><button class="b red" data-a="buy">Эрх авах</button></div>`;return}
+ dv().innerHTML=`<label class="fl">Таны нэр (өрсөлдөгчид харагдана)<input id="duN" maxlength="20" value="${esc(duName())}"></label>
+ <div class="btns"><button class="b red" data-a="new">Өрөө үүсгэх</button></div>
+ <div class="aor" style="margin:18px 0 10px">эсвэл найзынхаа өрөөнд нэгдэх</div>
+ <div class="du-row"><input id="duC" inputmode="numeric" maxlength="6" placeholder="6 оронтой код" value="${esc(duQS||'')}"><button class="b" data-a="join">Нэгдэх</button></div>
+ <div class="bmsg${bad?' bad':''}" id="duM" role="status">${esc(msg||'')}</div>`}
+function duSaveName(){const i=$('#duN');if(!i)return;try{localStorage.setItem('hanzName',i.value.trim().slice(0,20))}catch(e){}}
+function duBuild(){const ws=shuffle(W.filter(w=>isOpen(w.l)));const pick=[],seenH=new Set(),seenM=new Set();
+ for(const w of ws){if(pick.length>=DQ)break;if(seenH.has(w.h)||seenM.has(w.m))continue;seenH.add(w.h);seenM.add(w.m);pick.push(w)}
+ const modes=shuffle(['hm','hm','hm','hm','hm','hm','mh','mh','mh','mh']);
+ return pick.map((w,i)=>{const k=modes[i]==='hm'?'m':'h';const o=[w[k]];
+  for(const x of shuffle(ws.slice())){if(o.length>=4)break;if(x[k]&&!o.includes(x[k]))o.push(x[k])}
+  const os=shuffle(o.slice());return {q:k==='m'?w.h:w.m,z:k==='m',o:os,a:os.indexOf(w[k])}})}
+async function duCreate(){duSaveName();const qs=duBuild();if(qs.length<DQ){duMsg('Асуулт үүсгэж чадсангүй.',1);return}
+ duMsg('Өрөө үүсгэж байна…');
+ for(let k=0;k<6;k++){const code=String(100000+Math.floor(Math.random()*900000));
+  try{await db.collection('duels').doc(code).set({host:me.uid,hName:duName(),guest:null,gName:'',status:'wait',qs,createdAt:fb.firestore.FieldValue.serverTimestamp()});duWatch(code,true,qs);return}
+  catch(e){console.log(e)}}
+ duMsg('Өрөө үүсгэж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.',1)}
+async function duJoin(){duSaveName();const code=($('#duC').value||'').replace(/\D/g,'');
+ if(code.length!==6){duMsg('6 оронтой кодоо шалгана уу.',1);return}duMsg('Холбогдож байна…');
+ try{const ref=db.collection('duels').doc(code);const s=await ref.get();
+  if(!s.exists){duMsg('Ийм өрөө олдсонгүй.',1);return}const d=s.data();
+  if(d.host===me.uid){duMsg('Энэ бол таны өөрийн өрөө. Кодоо найздаа өгнө үү.',1);return}
+  if(d.status!=='wait'||d.guest){duMsg('Энэ өрөөнд тоглолт эхэлсэн эсвэл хаагдсан байна.',1);return}
+  await ref.update({guest:me.uid,gName:duName(),status:'play'});duWatch(code,false,d.qs)}
+ catch(e){console.log(e);duMsg('Нэгдэж чадсангүй. Өрөө хуучирсан (30 минутаас дээш) эсвэл өөр хүн нэгдсэн байж магадгүй.',1)}}
+function duWatch(code,host,qs){duStop();du={code,host,qs,i:-1,s:0,n:0,opp:{n:0,s:0,done:false},oppName:'',state:'wait'};
+ if(host){const link=location.origin+location.pathname+'?duel='+code;
+  dv().innerHTML=`<p style="text-align:center">Энэ кодыг найздаа өгнө үү:</p><div class="du-code">${code}</div>
+  <div class="btns"><button class="b" data-a="copy" data-v="${code}">Код хуулах</button><button class="b" data-a="share" data-v="${esc(link)}">Холбоос илгээх</button></div>
+  <p class="meta" style="text-align:center">Найз тань нэгдмэгц тоглолт автоматаар эхэлнэ.</p>
+  <div class="btns"><button class="b" data-a="cancel">Цуцлах</button></div>`}
+ du.unsubD=db.collection('duels').doc(code).onSnapshot(s=>{if(!du||du.code!==code)return;const d=s.data();if(!d)return;
+  du.oppName=(host?d.gName:d.hName)||'Өрсөлдөгч';
+  if(d.status==='cancel'){duLobby('Өрөө хаагдлаа.');return}
+  if(d.status==='play'&&du.state==='wait'){const ou=host?d.guest:d.host;
+   du.unsubP=db.collection('duels').doc(code).collection('p').doc(ou).onSnapshot(p=>{if(!du)return;du.opp=p.data()||{n:0,s:0,done:false};duHud();if(du.state==='fin')duCheck()},e=>console.log(e));
+   duCountdown()}},e=>{console.log(e);duLobby('Холболт тасарлаа.',1)})}
+function duPut(){if(!du)return;db.collection('duels').doc(du.code).collection('p').doc(me.uid).set({n:du.n,s:du.s,done:du.n>=DQ||du.state==='fin',name:duName()}).catch(e=>console.log(e))}
+function duHudHTML(){const o=du.opp||{};return `<div class="du-vs" id="duHud">
+ <div class="du-p me">${esc(duName())}<b>${du.s}</b><span>${du.n}/${DQ}</span><div class="du-bar"><i style="width:${du.n/DQ*100}%"></i></div></div>
+ <div class="du-p">${esc(du.oppName)}<b>${o.s||0}</b><span>${o.n||0}/${DQ}${o.done?' · дууссан':''}</span><div class="du-bar"><i style="width:${(o.n||0)/DQ*100}%"></i></div></div></div>`}
+function duHud(){const h=$('#duHud');if(h&&du)h.outerHTML=duHudHTML()}
+function duCountdown(){du.state='cd';duPut();let c=3;
+ const draw=()=>{if(!du||du.state!=='cd')return;dv().innerHTML=duHudHTML()+`<p style="text-align:center">Тоглолт эхэлж байна</p><div class="du-big">${c}</div>`;
+  if(c===0){duQ(0);return}c--;du.to=setTimeout(draw,1000)};draw()}
+function duQ(i){if(!du)return;du.state='play';du.i=i;if(i>=DQ){duFinish();return}
+ const q=du.qs[i];du.ans=false;
+ dv().innerHTML=duHudHTML()+`<div class="meta">Асуулт ${i+1}/${DQ}</div><div class="du-t"><i id="duT"></i></div>
+ <div class="du-big${q.z?' hz':''}" style="${q.z?'':'font-size:clamp(22px,5vw,30px);font-weight:700'}">${esc(q.q)}</div>
+ <div class="opts">${q.o.map((t,k)=>`<button class="opt${q.z?'':' hzo'}" data-a="opt" data-k="${k}">${esc(t)}</button>`).join('')}</div>
+ <div class="btns"><button class="b" data-a="quit">Бууж өгөх</button></div>`;
+ du.t0=performance.now();const t=$('#duT');t.style.width='100%';requestAnimationFrame(()=>requestAnimationFrame(()=>{t.style.transition=`width ${DT}ms linear`;t.style.width='0%'}));
+ du.to=setTimeout(()=>duAnswer(-1),DT)}
+function duAnswer(k){if(!du||du.state!=='play'||du.ans)return;du.ans=true;clearTimeout(du.to);const q=du.qs[du.i];const ok=k===q.a;
+ if(ok)du.s+=100+Math.round(50*Math.max(0,1-(performance.now()-du.t0)/DT));du.n=du.i+1;
+ const bs=[...document.querySelectorAll('#dv .opt')];bs.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});if(!ok&&bs[k])bs[k].classList.add('bad');
+ const tt=$('#duT');if(tt){tt.style.transition='none';tt.style.width=getComputedStyle(tt).width}
+ duPut();duHud();du.to=setTimeout(()=>duQ(du.i+1),900)}
+function duFinish(){du.state='fin';duPut();
+ dv().innerHTML=duHudHTML()+`<p style="text-align:center">Та дууслаа. Өрсөлдөгчөө хүлээж байна…</p><div class="btns"><button class="b" data-a="lobby">Хүлээхгүй, гарах</button></div>`;
+ du.wt=setTimeout(()=>{if(du&&du.state==='fin')duResult(true)},60000);duCheck()}
+function duCheck(){if(du&&du.state==='fin'&&du.opp&&du.opp.done)duResult(false)}
+function duResult(timeout){clearTimeout(du.wt);du.state='end';const a=du.s,b=(du.opp&&du.opp.s)||0;
+ const r=timeout?'Өрсөлдөгч тоглолтоо дуусгасангүй':a>b?'Та яллаа! 🎉':a<b?`${esc(du.oppName)} яллаа`:'Тэнцлээ';
+ dv().innerHTML=duHudHTML()+`<div class="du-res">${r}</div><p style="text-align:center">${a} : ${b}</p><div class="btns"><button class="b red" data-a="lobby">Дахин тоглох</button></div>`;
+ du.unsubD&&du.unsubD();du.unsubD=null}
+$('#duel').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='auth')$('#auth').hidden=false;else if(a==='buy')openBuy();else if(a==='new')duCreate();else if(a==='join')duJoin();
+ else if(a==='opt')duAnswer(+b.dataset.k);else if(a==='lobby')duLobby();
+ else if(a==='quit'){if(du){du.state='fin';duPut()}duLobby('Та тоглолтоос гарлаа.')}
+ else if(a==='cancel'){const c=du&&du.code;duStop();if(c)db.collection('duels').doc(c).update({status:'cancel'}).catch(e=>console.log(e));duLobby()}
+ else if(a==='copy')copy(b.dataset.v,b);
+ else if(a==='share'){const u=b.dataset.v;try{if(navigator.share){await navigator.share({title:'Ханз цээжлэх · 1 vs 1',text:'Надтай 1 vs 1 тоглоорой!',url:u});return}}catch(err){return}copy(u,b)}};
+if(duQS){const t=document.querySelector('.tab[data-t="duel"]');if(t)setTimeout(()=>t.click(),0)}
 
 chips();newCard();qNew();wNew();
 }
