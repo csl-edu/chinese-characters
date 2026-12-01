@@ -602,8 +602,27 @@ async function duJoin(){duSaveName();const code=($('#duC').value||'').replace(/\
   if(d.status!=='wait'||d.guest){duMsg('Энэ өрөөнд тоглолт эхэлсэн эсвэл хаагдсан байна.',1);return}
   await ref.update({guest:me.uid,gName:duName(),status:'play'});duWatch(code,false,d.qs)}
  catch(e){console.log(e);duMsg('Нэгдэж чадсангүй. Өрөө хуучирсан (30 минутаас дээш) эсвэл өөр хүн нэгдсэн байж магадгүй.',1)}}
-function duWatch(code,host,qs){duStop();du={code,host,qs,i:-1,s:0,n:0,opp:{n:0,s:0,done:false},oppName:'',state:'wait'};
- if(host){const link=location.origin+location.pathname+'?duel='+code;
+async function duNewRoom(qs){for(let k=0;k<6;k++){const code=String(100000+Math.floor(Math.random()*900000));
+  try{await db.collection('duels').doc(code).set({host:me.uid,hName:duName(),guest:null,gName:'',status:'wait',qs,createdAt:fb.firestore.FieldValue.serverTimestamp()});return code}catch(e){console.log(e)}}return null}
+async function duJoinCode(code){const ref=db.collection('duels').doc(code);const s=await ref.get();if(!s.exists)throw new Error('none');const d=s.data();
+ if(d.status!=='wait'||d.guest||d.host===me.uid)throw new Error('closed');
+ await ref.update({guest:me.uid,gName:duName(),status:'play'});duWatch(code,false,d.qs)}
+function duAgMsg(t){const e=$('#duAg');if(e)e.textContent=t}
+async function duAgain(){if(!du||du.state!=='end')return;du.state='again';
+ const bt=document.querySelector('#dv [data-a="again"]');if(bt)bt.disabled=true;
+ if(du.host){duAgMsg('Шинэ тоглолт бэлдэж байна…');const qs=duBuild();const code=await duNewRoom(qs);
+  if(!du)return;if(!code){duAgMsg('Алдаа гарлаа. Дахин оролдоно уу.');du.state='end';if(bt)bt.disabled=false;return}
+  du.next=code;duPut();duWatch(code,true,qs,du.oppName)}
+ else{du.next='want';duPut();duAgMsg('Өрсөлдөгчөө хүлээж байна…');duAgainCheck()}}
+function duAgainCheck(){if(!du)return;const nx=(du.opp&&du.opp.next)||'';
+ if(nx==='bye'){duAgMsg(`${du.oppName} гарсан байна.`);return}
+ if(!du.host&&/^\d{6}$/.test(nx)){
+  if(du.state==='again'&&!du.joining){du.joining=true;duAgMsg('Холбогдож байна…');duJoinCode(nx).catch(e=>{console.log(e);if(du){du.joining=false;duAgMsg('Нэгдэж чадсангүй.')}})}
+  else if(du.state==='end')duAgMsg(`${du.oppName} дахин тоглохыг хүсэж байна!`);return}
+ if(du.host&&nx==='want'&&du.state==='end')duAgMsg(`${du.oppName} дахин тоглохыг хүсэж байна!`)}
+function duWatch(code,host,qs,re){duStop();du={code,host,qs,i:-1,s:0,n:0,opp:{n:0,s:0,done:false},oppName:re||'',state:'wait'};
+ if(host&&re){dv().innerHTML=`<p style="text-align:center">Өрсөлдөгчөө хүлээж байна…</p><p class="meta" style="text-align:center">Тэр «Дахин тоглох» дармагц тоглолт эхэлнэ.</p><div class="btns"><button class="b" data-a="cancel">Цуцлах</button></div>`}
+ else if(host){const link=location.origin+location.pathname+'?duel='+code;
   dv().innerHTML=`<p style="text-align:center">Энэ кодыг найздаа өгнө үү:</p><div class="du-code">${code}</div>
   <div class="btns"><button class="b" data-a="copy" data-v="${code}">Код хуулах</button><button class="b" data-a="share" data-v="${esc(link)}">Холбоос илгээх</button></div>
   <p class="meta" style="text-align:center">Найз тань нэгдмэгц тоглолт автоматаар эхэлнэ.</p>
@@ -613,9 +632,9 @@ function duWatch(code,host,qs){duStop();du={code,host,qs,i:-1,s:0,n:0,opp:{n:0,s
   if(d.status==='cancel'){duLobby('Өрөө хаагдлаа.');return}
   if(d.status==='play'&&du.state==='wait'){const ou=host?d.guest:d.host;
    db.collection('stats').doc(ou).get().then(x=>{if(du){du.oppLv=duLv((x.data()||{}).wins||0);duHud()}}).catch(e=>console.log(e));
-   du.unsubP=db.collection('duels').doc(code).collection('p').doc(ou).onSnapshot(p=>{if(!du)return;du.opp=p.data()||{n:0,s:0,done:false};duHud();if(du.state==='fin')duCheck()},e=>console.log(e));
+   du.unsubP=db.collection('duels').doc(code).collection('p').doc(ou).onSnapshot(p=>{if(!du)return;du.opp=p.data()||{n:0,s:0,done:false};duHud();if(du.state==='fin')duCheck();else if(du.state==='end'||du.state==='again')duAgainCheck()},e=>console.log(e));
    duCountdown()}},e=>{console.log(e);duLobby('Холболт тасарлаа.',1)})}
-function duPut(){if(!du)return;db.collection('duels').doc(du.code).collection('p').doc(me.uid).set({n:du.n,s:du.s,done:du.n>=DQ||du.state==='fin',name:duName()}).catch(e=>console.log(e))}
+function duPut(){if(!du)return;db.collection('duels').doc(du.code).collection('p').doc(me.uid).set({n:du.n,s:du.s,done:du.n>=DQ||du.state==='fin',name:duName(),next:du.next||''}).catch(e=>console.log(e))}
 function duHudHTML(){const o=du.opp||{};return `<div class="du-vs" id="duHud">
  <div class="du-p me">Түв ${duLv(duW())} · ${esc(duName())}<b>${du.s}</b><span>${du.n}/${DQ}</span><div class="du-bar"><i style="width:${du.n/DQ*100}%"></i></div></div>
  <div class="du-p">${du.oppLv?'Түв '+du.oppLv+' · ':''}${esc(du.oppName)}<b>${o.s||0}</b><span>${o.n||0}/${DQ}${o.done?' · дууссан':''}</span><div class="du-bar"><i style="width:${(o.n||0)/DQ*100}%"></i></div></div></div>`}
@@ -642,11 +661,11 @@ function duFinish(){du.state='fin';duPut();
 function duCheck(){if(du&&du.state==='fin'&&du.opp&&du.opp.done)duResult(false)}
 function duResult(timeout){clearTimeout(du.wt);du.state='end';const a=du.s,b=(du.opp&&du.opp.s)||0;
  const r=timeout?'Өрсөлдөгч тоглолтоо дуусгасангүй':a>b?'Та яллаа! 🎉':a<b?`${esc(du.oppName)} яллаа`:'Тэнцлээ';
- dv().innerHTML=duHudHTML()+`<div class="du-res">${r}</div><p style="text-align:center">${a} : ${b}</p><div id="duUp"></div><div class="btns"><button class="b red" data-a="lobby">Дахин тоглох</button></div>`;
- du.unsubD&&du.unsubD();du.unsubD=null;duClaim(du.code,!timeout&&a>b)}
+ dv().innerHTML=duHudHTML()+`<div class="du-res">${r}</div><p style="text-align:center">${a} : ${b}</p><div id="duUp"></div><div class="btns"><button class="b red" data-a="again">Дахин тоглох</button><button class="b" data-a="lobby">Гарах</button></div><p class="meta" id="duAg" style="text-align:center"></p>`;
+ du.unsubD&&du.unsubD();du.unsubD=null;duClaim(du.code,!timeout&&a>b);duAgainCheck()}
 $('#duel').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='auth')$('#auth').hidden=false;else if(a==='buy')openBuy();else if(a==='new')duCreate();else if(a==='join')duJoin();
- else if(a==='opt')duAnswer(+b.dataset.k);else if(a==='lobby')duLobby();else if(a==='top')duTop();
+ else if(a==='opt')duAnswer(+b.dataset.k);else if(a==='again')duAgain();else if(a==='lobby'){if(du&&(du.state==='end'||du.state==='again')){du.next='bye';duPut()}duLobby()}else if(a==='top')duTop();
  else if(a==='quit'){if(du){du.state='fin';duPut()}duLobby('Та тоглолтоос гарлаа.')}
  else if(a==='cancel'){const c=du&&du.code;duStop();if(c)db.collection('duels').doc(c).update({status:'cancel'}).catch(e=>console.log(e));duLobby()}
  else if(a==='copy')copy(b.dataset.v,b);
