@@ -321,7 +321,7 @@ function chips(){
  $('#chips').innerHTML=`<button class="chip${all?' on':''}" data-l="all">Бүгд</button>`+c;
  
 }
-function refresh(){S.sel=S.sel.filter(isOpen);if(!S.sel.length)S.sel=[1];chips();cQ=[];newCard();qNew();wNew();dOpts();list();if(!du&&$('#duel').classList.contains('on'))duLobby()}
+function refresh(){S.sel=S.sel.filter(isOpen);if(!S.sel.length)S.sel=[1];chips();cQ=[];newCard();qNew();wNew();dOpts();list();try{duInvWatch()}catch(e){}if(!du&&$('#duel').classList.contains('on'))duLobby()}
 $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.l;
  if(v!=='all'&&!isOpen(+v)){openBuyOrAuth();return}
  if(v==='all'){const o=openL();S.sel=o.every(n=>S.sel.includes(n))?[1]:o}
@@ -745,7 +745,7 @@ function duInvWatch(){const u=me&&duPaid()?me.uid:null;if(u===duInvU)return;
  duInvUn&&duInvUn();duInvUn=null;duInvU=u;clearInterval(duHb);duHb=null;if(!u)return;
  duBeat();duHb=setInterval(duBeat,60000);
  duInvUn=db.collection('invites').doc(u).onSnapshot(x=>{const d=x.data();if(!d||!d.t||d.code===duInvSeen)return;
-  if(Math.abs(Date.now()-d.t.toMillis())>180000)return;
+  if(Math.abs(Date.now()-d.t.toMillis())>600000)return;
   if(du&&['cd','play','fin'].includes(du.state))return;
   duInvSeen=d.code;duInvShow(d)},e=>console.log(e))}
 document.addEventListener('visibilitychange',duBeat);
