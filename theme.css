@@ -1,0 +1,17 @@
+/* Ханз цээжлэх — харагдац (theme.css). «Харагдац тохируулагч»-аар үүсгэсэн. */
+:root{
+  --bg:light-dark(#fbfaf6,#16140f); /* Цаас */
+  --card:light-dark(#ffffff,#211e17); /* Карт */
+  --ink:light-dark(#1b1813,#efe9dc); /* Бэх */
+  --mute:light-dark(#6f685b,#a69d8b); /* Бүдэг текст */
+  --line:light-dark(#e6ded0,#3a352b); /* Зураас */
+  --soft:light-dark(#f6efe3,#2a261e); /* Зөөлөн дэвсгэр */
+  --red:light-dark(#c8102e,#ff5a62); /* Гол өнгө */
+  --jade:light-dark(#0f7a5a,#4fd1a5); /* Амжилт */
+  --grid:light-dark(#f0c9c2,#5a2c27); /* Торны шугам */
+  --gold:light-dark(#e8a20c,#f2b632); /* Оноо */
+  --fire:light-dark(#e8590c,#ff7b3d); /* Цуваа */
+  --r:18px;--rb:12px;--node:76px;
+  --fm:"Noto Sans",system-ui,sans-serif;
+  --fh:"Noto Serif SC","Noto Serif SC","Songti SC","SimSun",serif;
+}
