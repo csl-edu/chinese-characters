@@ -160,6 +160,22 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
 @media(max-width:600px){.stage{grid-template-columns:minmax(0,1fr)}.info{text-align:center}.opts{grid-template-columns:minmax(0,1fr)}
  table{font-size:14px}.hideS{display:none}}
 .du-code{font:700 46px "Noto Sans",sans-serif;letter-spacing:8px;text-align:center;margin:6px 0 4px}.du-vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}.du-p{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.du-p b{display:block;font-size:22px}.du-p span{color:var(--mute);font-size:13px}.du-p.me{border-color:var(--red)}.du-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.du-bar i{display:block;height:100%;background:var(--red);transition:width .25s}.du-t{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 4px}.du-t i{display:block;height:100%;width:100%;background:var(--jade)}.du-big{font-size:clamp(40px,10vw,64px);text-align:center;margin:14px 0 6px;line-height:1.2}.du-row{display:flex;gap:10px;flex-wrap:wrap}.du-row input{min-height:48px;font:16px "Noto Sans",sans-serif;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 150px}.du-row .b{flex:0 1 auto}.du-res{font-size:28px;font-weight:700;text-align:center;margin:10px 0 0}.du-lv{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}.du-lv b{font-size:18px}.du-top{margin-top:10px}.du-top div{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line)}.du-top div.me{font-weight:700;color:var(--red)}.du-inv{position:fixed;left:12px;right:12px;bottom:16px;z-index:60;max-width:480px;margin:0 auto;background:var(--card);color:var(--ink);border:2px solid var(--red);border-radius:16px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.3)}.du-inv[hidden]{display:none}.du-top .b{min-height:36px;padding:0 14px}.du-tm{white-space:normal}.du-m{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;padding:4px 0;border-top:1px solid var(--line);min-height:30px}.du-m span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.du-m.me{font-weight:700;color:var(--red)}.du-m .b{min-height:30px;padding:0 10px;font-size:13px}.du-up{font-size:20px;font-weight:700;text-align:center;color:var(--red);margin:10px 0}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.seg button{min-height:42px;padding:0 16px;border:0;background:var(--card);color:var(--mute);font:600 15px "Noto Sans",sans-serif;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.rsum{font-size:14px;color:var(--mute);margin:0 0 12px}
+.rg{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.rg.lock{border-style:dashed;cursor:pointer}
+.rgh{display:flex;align-items:center;gap:12px}
+.rgf{font-size:28px;line-height:1.1;min-width:56px;text-align:center;color:var(--red);white-space:nowrap}
+.rgh b{font-size:16px}.rgh small{color:var(--mute);font-size:13px;display:block}
+.rgh .lk{margin-left:auto;color:var(--mute);display:inline-flex;gap:4px;align-items:center;font-size:13px;flex:none}
+.rgc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rch{width:52px;height:52px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:28px;cursor:pointer;padding:0}
+.rch.k{border-color:var(--jade)}.rch.on{border-color:var(--red);color:var(--red);border-width:2px}
+.rgd{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+.rgw{display:flex;align-items:center;gap:10px;padding:6px 0;flex-wrap:wrap;border-bottom:1px dashed var(--line)}.rgw:last-child{border-bottom:0}
+.rgw .hz{font-size:22px}.rgw .hz mark{background:none;color:var(--red);font-weight:700}.rgw .p{color:var(--mute);font-size:14px}.rgw .n{margin-left:auto;color:var(--mute);font-size:12px}
 </style>
 </head>
 <body>
@@ -237,9 +253,13 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
  </section>
 
  <section class="panel" id="list">
+  <div class="seg" id="lMode" role="group" aria-label="Жагсаалтын харагдац"><button class="on" data-m="w">Үгээр</button><button data-m="r">Түлхүүр үсгээр</button></div>
+  <div id="lR" hidden></div>
+  <div id="lW">
   <div class="stats" id="stats"></div>
   <input type="search" id="lq" placeholder="Хайх: ханз, пиньинь эсвэл монгол утга">
   <div class="card" style="padding:6px 10px"><table><thead><tr><th>Ханз</th><th>Пиньинь</th><th>Утга</th><th class="n">Хич.</th><th></th></tr></thead><tbody id="lb"></tbody></table></div>
+  </div>
  </section>
 </main>
 
@@ -458,8 +478,33 @@ function list(){const q=$('#lq').value.trim().toLowerCase();
  const k=p.filter(w=>box(w)>=3).length,s=p.filter(w=>box(w)>0&&box(w)<3).length;
  const chars=new Set(p.flatMap(w=>[...w.h].filter(c=>/\p{Script=Han}/u.test(c))));
  $('#stats').innerHTML=`<div class="stat"><b>${p.length}</b><span>Сонгосон үг</span></div><div class="stat"><b>${chars.size}</b><span>Давхардаагүй ханз</span></div><div class="stat"><b style="color:var(--jade)">${k}</b><span>Цээжилсэн</span></div><div class="stat"><b>${s}</b><span>Сурч байгаа</span></div>`;
- $('#lb').innerHTML=rows.map(w=>`<tr><td class="h" data-id="${w.id}">${esc(w.h)}</td><td class="p">${esc(w.p)}</td><td>${esc(w.m)}<div class="lex hz">${hl(w)} <button class="say2" data-say="${esc(w.s)}" aria-label="Өгүүлбэр сонсох">${spkI}</button></div><div class="lexm">${esc(w.sp)} — ${esc(w.sm)}</div></td><td class="n">${w.l}</td><td><span class="dot l${box(w)}" title="Хайрцаг ${box(w)}"></span></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Олдсонгүй</td></tr>'}
+ $('#lb').innerHTML=rows.map(w=>`<tr><td class="h" data-id="${w.id}">${esc(w.h)}</td><td class="p">${esc(w.p)}</td><td>${esc(w.m)}<div class="lex hz">${hl(w)} <button class="say2" data-say="${esc(w.s)}" aria-label="Өгүүлбэр сонсох">${spkI}</button></div><div class="lexm">${esc(w.sp)} — ${esc(w.sm)}</div></td><td class="n">${w.l}</td><td><span class="dot l${box(w)}" title="Хайрцаг ${box(w)}"></span></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Олдсонгүй</td></tr>';if(lM==='r')radView()}
 $('#lq').oninput=list;
+/* ---------- Түлхүүр үсгээр бүлэглэх ---------- */
+const RADG=[["一","一","нэг","一上下不专业东两"],["丨","丨","босоо зураас","个中"],["丶","丶","цэг","为主"],["丿","丿","налуу зураас","久么乐"],["乙","乙 乚","дэгээтэй зураас","也习书买"],["亅","亅","дэгээ","了事"],["二","二","хоёр","井些"],["亠","亠","малгай","京亮"],["人","亻 人","хүн","人什今介仔他以们件休会住体作你便信候做"],["儿","儿","хөл","儿先克"],["入","入","орох","全内"],["八","八 丷","найм","公共关兴典"],["冂","冂","хүрээ","再"],["冖","冖","бүрхүүл","写"],["冫","冫","мөс","决冷凉"],["几","几","ширээ","几"],["凵","凵","ангайсан сав","出"],["刀","刂 刀","хутга","分刚别刮到刷刻前"],["力","力","хүч","力办加动"],["勹","勹","боох","包"],["匕","匕","халбага","北"],["匸","匸","хайрцаг","医"],["十","十","арав","千午半卖博"],["卜","卜","мэргэ","卡"],["厶","厶","өөрийн","去参"],["又","又","баруун гар","友发"],["口","口","ам","口只叫可右号吃合同名后吗吧听告员呢和咖咱响哥哪售唱商啊啡喂喜喝嗓"],["囗","囗","хашаа","回园国图"],["土","土","шороо","圣在地坐块堂堵"],["夂","夂 夊","удаан алхах","冬复夏"],["夕","夕","орой","外多"],["大","大","том","大天太夫头"],["女","女","эмэгтэй","女她好妈妹姐姓婆"],["子","子","хүүхэд","子字季学孩"],["宀","宀","дээвэр","安定宜客家宿寄"],["寸","寸","ширхэг","对寿"],["小","小 ⺌","жижиг","小少尝当"],["尢","尢","доголон","就"],["尸","尸","бие","层展属"],["山","山","уул","岁"],["工","工","ажил","工左巧差"],["巾","巾","алчуур","市师帮常"],["干","干","хуурай","干年"],["幺","幺","бяцхан","乡"],["广","广","налуу дээвэр","床应店府度"],["廾","廾","хоёр гар","开"],["弓","弓","нум","弟张"],["彡","彡","үс, хээ","影"],["彳","彳","алхам","很"],["心","忄 心","зүрх","心忙快怎怕思急恐息您惜想意慢"],["戈","戈","жад","我"],["手","扌 手","гар","手才打找折报拿挂换授"],["攵","攵","цохих","教"],["文","文","бичиг","文"],["斤","斤","сүх","斤新"],["方","方","дөрвөлжин","方旁旅"],["日","日","нар, өдөр","日早时明星春昨是晚暖"],["曰","曰","хэлэх","最电"],["月","月 ⺼","сар, мах","月有朋服期育胡能"],["木","木","мод","机条来杯板果树校样楼"],["欠","欠","ам ангайх","欢歌"],["母","母","эх","每"],["气","气","агаар","气"],["水","氵 水","ус","水汉汽没法泳活海温游滑漂"],["火","灬 火","гал","炎点热然照"],["爪","爫","сарвуу","爱"],["父","父","эцэг","爸"],["片","片","хэлтэрхий","片"],["牛","牛","үхэр","牛物特"],["犬","犭","нохой","狗"],["王","王","хаан, хаш","王现班琴"],["生","生","төрөх","生"],["用","用","хэрэглэх","用"],["田","田","талбай","男"],["疒","疒","өвчин","疼病"],["白","白","цагаан","百的"],["皿","皿","аяга","盒"],["目","目","нүд","看真着睡"],["矢","矢","сум","知短"],["示","礻 示","тахил","礼祝票"],["禾","禾","үр тариа","秋科"],["穴","穴","агуй","空穿"],["竹","⺮","хулс","等"],["米","米","будаа","米糕"],["糸","纟 糸","утас","系累线练绍绒给绿"],["网","网","тор","网"],["羊","羊","хонь","美"],["羽","羽","өд","羽"],["老","老","хөгшин","老"],["耳","耳","чих","聚"],["舌","舌","хэл","舍舒"],["舛","舛","эсрэг хөл","舞"],["色","色","өнгө","色"],["艹","艹","өвс","节英苹茶草药莓"],["虫","虫","хорхой","蛋"],["血","血","цус","血"],["行","行","явах","行街"],["衣","衤 衣","хувцас","衣衫衬裤"],["西","西 覀","баруун, бүрхэх","西要"],["见","见","харах","见览觉"],["言","讠 言","үг, хэл","言认让识词试话诞该语说请课谁谢"],["贝","贝","хясаа, мөнгө","货贵"],["走","走","гүйх","起超"],["足","足","хөл","跟路跳"],["身","身","бие","身"],["车","车","тэрэг","车轻"],["辶","辶","зам, явах","边过迎运近还这进送适道"],["阝","阝","толгод, хот","那都陈院"],["里","里","тосгон","里重量"],["金","钅","төмөр","针钟钢钱铁银错"],["门","门","хаалга","门问间"],["雨","雨","бороо","雨雪零"],["面","面","нүүр","面"],["页","页","толгой","题"],["风","风","салхи","风"],["飞","飞","нисэх","飞"],["食","饣 食","хоол","食饭饺饿馆"],["马","马","морь","马驾验"],["高","高","өндөр","高"],["黑","黑","хар","黑"],["龙","龙","луу","龙"]];
+const RADFREE=["马", "门", "牛"];
+const RADW=[["博物馆","bówùguǎn","N","музей",9,"我们去博物馆吧。","Wǒmen qù bówùguǎn ba.","Музей явцгаая."],["驾照","jiàzhào","N","жолооны үнэмлэх",9,"我还没有驾照。","Wǒ hái méiyǒu jiàzhào.","Надад одоохондоо жолооны үнэмлэх байхгүй."],["礼物","lǐwù","N","бэлэг",5,"这是给你的礼物。","Zhè shì gěi nǐ de lǐwù.","Энэ чамд зориулсан бэлэг."],["马路","mǎlù","N","том зам, гудамж",6,"过马路要小心。","Guò mǎlù yào xiǎoxīn.","Зам хөндлөн гарахдаа болгоомжтой бай."],["没问题","méi wèntí","IE","асуудалгүй",7,"没问题，我帮你。","Méi wèntí, wǒ bāng nǐ.","Асуудалгүй, би чамд тусална."],["门","mén","N","хаалга",6,"我在学校门口等你。","Wǒ zài xuéxiào ménkǒu děng nǐ.","Би чамайг сургуулийн хаалганы гадаа хүлээнэ."],["牛仔裤","niúzǎikù","N","жинсэн өмд",7,"我想买一条牛仔裤。","Wǒ xiǎng mǎi yì tiáo niúzǎikù.","Би нэг жинсэн өмд авмаар байна."],["时间","shíjiān","N","цаг хугацаа",4,"你明天有时间吗？","Nǐ míngtiān yǒu shíjiān ma?","Чамд маргааш завтай юу?"],["特别","tèbié","Adv","ялангуяа",4,"我特别喜欢吃饺子。","Wǒ tèbié xǐhuan chī jiǎozi.","Би банш идэх ялангуяа дуртай."],["天安门","Tiān'ān Mén","PN","Тяньаньмэнь",9,"我们去天安门吧。","Wǒmen qù Tiān'ān Mén ba.","Тяньаньмэнь рүү явцгаая."],["问好","wènhǎo","VO","мэнд дамжуулах",10,"请给你爸爸妈妈问好。","Qǐng gěi nǐ bàba māma wènhǎo.","Аав ээждээ мэнд дамжуулаарай."],["问题","wèntí","N","асуулт, асуудал",7,"我有一个问题。","Wǒ yǒu yí ge wèntí.","Надад нэг асуулт байна."],["校门","xiàomén","N","сургуулийн хаалга",6,"我在校门口等你。","Wǒ zài xiàoménkǒu děng nǐ.","Би чамайг сургуулийн хаалганы гадаа хүлээнэ."],["验血","yànxiě","VO","цусны шинжилгээ өгөх",8,"明天上午去验血。","Míngtiān shàngwǔ qù yànxiě.","Маргааш өглөө цусны шинжилгээ өгөхөөр яв."]];
+var lM='w',rSel=null,rExtra=null;
+function rWords(){if(UNL)return W;if(!rExtra)rExtra=RADW.map(r=>({h:r[0],p:r[1],m:r[3],l:r[4],s:r[5]}));return W.concat(rExtra)}
+const rOpen=k=>UNL||RADFREE.includes(k);
+function radView(){const ws=rWords(),seen=new Set(),O=[];
+ const known=new Set(W.filter(w=>box(w)>=3).flatMap(w=>[...w.h]));
+ const gs=RADG.slice().sort((a,b)=>(rOpen(b[0])-rOpen(a[0]))||(b[3].length-a[3].length));
+ const nC=RADG.reduce((s,g)=>s+g[3].length,0);
+ O.push(`<p class="rsum">${RADG.length} түлхүүр үсэг · ${nC} ханз. Ханзыг дарвал тэр ханзтай үгс гарна.${UNL?'':' <b>Үнэгүй: 3 түлхүүр үсэг нээлттэй.</b> Бусдыг эрх авч үзнэ.'}</p>`);
+ gs.forEach(([k,f,n,cs])=>{const open=rOpen(k);
+  const head=`<div class="rgh"><span class="rgf hz">${esc(f)}</span><span><b>${esc(n)}</b><small>${[...cs].length} ханз</small></span>${open?'':`<span class="lk">${lockI} Эрх авах</span>`}</div>`;
+  if(!open){O.push(`<div class="rg lock" data-rk="${esc(k)}">${head}</div>`);return}
+  let d='';const chs=[...cs];
+  if(rSel&&chs.includes(rSel)){const list=ws.filter(w=>w.h.includes(rSel)).sort((a,b)=>a.l-b.l||a.h.length-b.h.length);
+   d=`<div class="rgd">${list.map(w=>`<div class="rgw"><span class="hz">${esc(w.h).split(rSel).join('<mark>'+rSel+'</mark>')}</span><span class="p">${esc(w.p)}</span><span>${esc(w.m)}</span><button class="say2" data-say="${esc(w.h)}" aria-label="Сонсох">${spkI}</button><span class="n">${w.l}-р хич.</span></div>`).join('')||'<div class="ph">Үг олдсонгүй</div>'}</div>`}
+  O.push(`<div class="rg">${head}<div class="rgc">${chs.map(c=>`<button class="rch hz${known.has(c)?' k':''}${c===rSel?' on':''}" data-rc="${c}">${c}</button>`).join('')}</div>${d}</div>`)});
+ $('#lR').innerHTML=O.join('')}
+$('#lR').onclick=e=>{const c=e.target.closest('.rch');if(c){const v=c.dataset.rc;rSel=rSel===v?null:v;if(rSel)say(v);radView();return}
+ if(e.target.closest('.rg.lock'))openBuyOrAuth()};
+$('#lMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;lM=b.dataset.m;
+ $('#lMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+ $('#lW').hidden=lM!=='w';$('#lR').hidden=lM!=='r';if(lM==='r')radView()};
 $('#lb').onclick=e=>{const t=e.target.closest('td.h');if(t)say(W[+t.dataset.id].h)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();say(b.dataset.say)}},true);
 
