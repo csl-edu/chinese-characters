@@ -139,6 +139,9 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
 .bmsg{min-height:24px;margin-top:10px;font-weight:600}.bmsg.ok{color:var(--jade)}.bmsg.bad{color:var(--red)}
 .inst{max-width:980px;margin:8px auto 0;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--soft);border:1px solid var(--line);border-radius:var(--r);font-size:14px}
 .inst[hidden]{display:none}.inst b{font-weight:700}.inst .x{margin-left:auto}.inst .help{flex-basis:100%;color:var(--mute);line-height:1.5}
+#seal{cursor:pointer;-webkit-tap-highlight-color:transparent}#seal:active{transform:scale(.94)}
+.prow{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.prow span{color:var(--mute);flex:none}.prow b{text-align:right;overflow-wrap:anywhere;font-weight:600}
+.psec{font:700 12px var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 2px}.prow.on b{color:var(--jade)}
 .accbar{max-width:980px;margin:4px auto 0;padding:0 max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px}
 .idtag{background:var(--soft);border-radius:10px;padding:6px 6px 6px 10px;display:inline-flex;align-items:center;gap:6px}.idtag b{font-size:16px;letter-spacing:1px}
 .stat{color:var(--mute)}.stat.on{color:var(--jade);font-weight:600}
@@ -242,7 +245,7 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
 <body>
 <noscript><p style="padding:20px">Ханз цээжлэх — хятад хэлний 450 үг, ханз, дуудлага, дасгалыг монголоор. Ажиллуулахын тулд JavaScript асаана уу.</p></noscript>
 <header>
- <div class="seal hz">字</div>
+ <div class="seal hz" id="seal" role="button" tabindex="0" aria-label="Миний мэдээлэл">字</div>
  <div><h1>Ханз цээжлэх</h1><p class="sub">Хятад хэлний анхан шат · 10 хичээл · <span id="total"></span> үг</p></div>
 </header>
 <div class="accbar" id="acc" hidden>
@@ -341,6 +344,13 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
  <div class="ls-top"><button class="ls-x" id="lsX" aria-label="Хичээлээс гарах">×</button><div class="ls-bar"><i id="lsBar"></i></div></div>
  <div class="ls-body" id="lsBody"></div>
  <div class="ls-foot" id="lsFoot"></div>
+</div>
+<div class="modal" id="prof" hidden>
+ <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="pfT">
+  <button class="mx" aria-label="Хаах">×</button>
+  <h2 id="pfT">Миний мэдээлэл</h2>
+  <div id="pfB"></div>
+ </div>
 </div>
 <div class="modal" id="gGoal" hidden>
  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="gT">
@@ -623,6 +633,34 @@ function gGoalOpen(){const m=$('#gGoal');
  $('#gGoalL').innerHTML=GOALS.map(([v,t])=>`<button class="plan${G.goal===v?' on':''}" data-g="${v}"><b>${t}</b><em>${v} XP</em><span>өдөрт</span></button>`).join('');m.hidden=false}
 $('#gGoal').onclick=e=>{const b=e.target.closest('[data-g]');if(b){G.goal=+b.dataset.g;gSaveL();gPush();pRender();$('#gGoal').hidden=true;return}
  if(e.target.id==='gGoal'||e.target.closest('.mx'))$('#gGoal').hidden=true};
+(function(){
+const seal=$('#seal');if(!seal)return;
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R=(k,v,c)=>`<div class="prow${c?' '+c:''}"><span>${k}</span><b>${esc(v)}</b></div>`;
+const num=n=>Number(n||0).toLocaleString('en-US').replace(/,/g,' ');
+let tok=0;
+async function openProf(){
+ if(!me){const a=$('#auth');if(a)a.hidden=false;return}
+ const m=$('#prof'),B=$('#pfB'),t=++tok;m.hidden=false;
+ const sid=(udoc&&udoc.shortId)||'…',u=until(),on=!!(u&&u>new Date());
+ const cr=udoc&&udoc.createdAt&&udoc.createdAt.toDate?udoc.createdAt.toDate():null;
+ let nm='';try{nm=(localStorage.getItem('hanzName')||'').trim()}catch(e){}
+ const prov=((me.providerData&&me.providerData[0])||{}).providerId==='google.com'?'Google':'Имэйл, нууц үг';
+ const g=G||{},steps=Object.values(g.done||{}).reduce((a,v)=>a+(+v||0),0),tx=g.td===dkey()?(g.tx||0):0;
+ const st=on?(inTrial()?'Үнэгүй туршилт':'Төлбөртэй эрх идэвхтэй'):(u?'Эрх дууссан':'Үнэгүй (зөвхөн 1-р хичээл)');
+ const head=R('Нэр',nm||('ID '+sid))+R('Имэйл',me.email||'—')+R('ID',sid)+R('Нэвтрэх арга',prov)+(cr?R('Бүртгүүлсэн',fmt(cr).slice(0,10)):'');
+ const acc=R('Төлөв',st,on?'on':'')+R(on?'Хүчинтэй хугацаа':(u?'Дууссан':'Хугацаа'),u?fmt(u):'—');
+ const lrn=R('🔥 Streak',(g.streak||0)+' өдөр')+R('⚡ Нийт XP',num(g.xp)+' XP')+R('Өнөөдөр',tx+' / '+(g.goal||20)+' XP')+R('Дуусгасан шат',num(steps));
+ const mk=d=>`<div class="psec">Хэрэглэгч</div>${head}<div class="psec">Эрх</div>${acc}<div class="psec">Сурлага</div>${lrn}<div class="psec">Тулаан</div>${d}`;
+ B.innerHTML=mk(R('Түвшин','ачаалж байна…'));
+ let d=R('Түвшин','—');
+ try{const s=await duLoadSt();if(s){const w=s.wins||0,n=duLv(w);d=R('Түвшин',n+' · '+duTitle(n))+R('Ялалт',w)+R('Тоглосон',s.games||0)}}catch(e){console.log(e)}
+ if(t===tok&&!m.hidden)B.innerHTML=mk(d)}
+seal.onclick=openProf;
+seal.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProf()}};
+$('#prof').onclick=e=>{if(e.target.id==='prof'||e.target.closest('.mx'))$('#prof').hidden=true};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#prof').hidden=true});
+})();
 
 /* ----- Богино хичээл ----- */
 let actx=null;
