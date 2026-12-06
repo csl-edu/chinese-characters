@@ -137,6 +137,8 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
 #bForm{display:flex;gap:8px}#bForm input{flex:1;min-height:48px;font:600 18px var(--fm);letter-spacing:1px;padding:0 12px;border-radius:var(--rb);border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-transform:uppercase}
 #bForm .b{flex:0 0 auto}
 .bmsg{min-height:24px;margin-top:10px;font-weight:600}.bmsg.ok{color:var(--jade)}.bmsg.bad{color:var(--red)}
+.inst{max-width:980px;margin:8px auto 0;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--soft);border:1px solid var(--line);border-radius:var(--r);font-size:14px}
+.inst[hidden]{display:none}.inst b{font-weight:700}.inst .x{margin-left:auto}.inst .help{flex-basis:100%;color:var(--mute);line-height:1.5}
 .accbar{max-width:980px;margin:4px auto 0;padding:0 max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px}
 .idtag{background:var(--soft);border-radius:10px;padding:6px 6px 6px 10px;display:inline-flex;align-items:center;gap:6px}.idtag b{font-size:16px;letter-spacing:1px}
 .stat{color:var(--mute)}.stat.on{color:var(--jade);font-weight:600}
@@ -247,7 +249,14 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
  <span class="idtag">ID <b id="myId">…</b><button class="mini" id="cpId" aria-label="ID хуулах">хуулах</button></span>
  <span class="stat" id="stat"></span>
  <button class="b red sm2" id="buyTop">Эрх авах</button>
+ <button class="mini" id="instTop" hidden>📲 Апп</button>
  <button class="mini" id="logout">Гарах</button>
+</div>
+<div class="inst" id="inst" hidden>
+ <span>📲 <b>Апп болгон суулгах</b> — утасны нүүр дэлгэцэнд гарч, шууд нээгдэнэ</span>
+ <button class="b red sm2" id="instGo">Суулгах</button>
+ <button class="mini x" id="instX" aria-label="Хаах">✕</button>
+ <div class="help" id="instHelp" hidden></div>
 </div>
 <main>
  <div class="row chips" id="chips" aria-label="Хичээл сонгох" style="display:none"></div>
@@ -1067,6 +1076,25 @@ if(duQS){const t=document.querySelector('.tab[data-t="duel"]');if(t)setTimeout((
 
 chips();newCard();qNew();wNew();
 }
+</script>
+<script>
+(function(){let dip=null;
+const std=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const $i=id=>document.getElementById(id);
+if(std)return;
+$i('instTop').hidden=false;
+let skip=0;try{skip=+localStorage.getItem('hanzInstX')||0}catch(e){}
+const show=()=>{if(Date.now()-skip>7*864e5)$i('inst').hidden=false};
+function help(){const h=$i('instHelp');h.hidden=false;
+ h.textContent=ios?'iPhone/iPad дээр: Safari хөтчийн доод талын «Хуваалцах» (дөрвөлжин дээрээс сум гарсан) товчийг дараад, «Нүүр дэлгэцэнд нэмэх» гэснийг сонгоно. (Chrome биш, Safari-аар нээсэн байх ёстой.)':'Хөтчийнхөө цэсийг (⋮ гурван цэг) нээгээд «Апп суулгах» эсвэл «Нүүр дэлгэцэнд нэмэх» гэснийг сонгоно.'}
+async function go(){if(dip){dip.prompt();try{await dip.userChoice}catch(e){}dip=null;$i('inst').hidden=true}else{$i('inst').hidden=false;help()}}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;show()});
+addEventListener('appinstalled',()=>{$i('inst').hidden=true;$i('instTop').hidden=true});
+if(ios)show();
+$i('instGo').onclick=go;$i('instTop').onclick=go;
+$i('instX').onclick=()=>{$i('inst').hidden=true;try{localStorage.setItem('hanzInstX',Date.now())}catch(e){}};
+})();
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
