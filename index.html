@@ -155,8 +155,6 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .tabs .tab .ti{display:block;font-size:22px;line-height:1}
 .tabs .tab.on{background:var(--soft)}
 .offline{bottom:84px!important}.ptoast{bottom:96px!important}.du-inv{bottom:84px!important}}
-.vrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute)}.vrow select{flex:1;min-width:150px;min-height:36px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:600 14px var(--fm);padding:0 8px}
-.vabar{position:sticky;top:0;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px max(4vw,16px);background:#b45309;color:#fff;font-size:14px;font-weight:600}.vabar[hidden]{display:none}.vabar .mini{background:#fff;color:#7c2d12;border-color:#fff}
 .admbox{max-width:640px}.admq{width:100%;box-sizing:border-box;min-height:40px;margin:6px 0 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:500 15px var(--fm);padding:0 12px}
 .arow{display:flex;gap:10px 14px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.arow small{display:block;color:var(--mute);margin-top:2px}.arow .on{color:var(--jade);font-weight:600}.arow>div:first-child{min-width:0;overflow-wrap:anywhere}
 .abt{display:flex;gap:6px;flex-wrap:wrap}.abt .mini.ok{background:var(--jade);border-color:var(--jade);color:#fff}
@@ -271,8 +269,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  <span class="idtag">ID <b id="myId">…</b><button class="mini" id="cpId" aria-label="ID хуулах">хуулах</button></span>
  <span class="stat" id="stat"></span>
  <button class="mini" id="admBtn" hidden>🛠 Админ самбар — хоног эрх олгох</button>
- <div class="vrow" id="vaRow" hidden><span>👁 Админ: харах горим</span><select id="vaSel"><option value="admin">Админ (бүх эрх)</option><option value="free">Төлбөргүй хэрэглэгч</option><option value="trial">Туршилтын хэрэглэгч</option></select></div>
- <div class="mrow"><button class="b red sm2" id="buyTop">Эрх авах</button>
+  <div class="mrow"><button class="b red sm2" id="buyTop">Эрх авах</button>
  <button class="mini" id="instTop" hidden>📲 Апп</button>
  <button class="mini" id="logout">Гарах</button></div>
 </div>
@@ -282,7 +279,6 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  <button class="mini x" id="instX" aria-label="Хаах">✕</button>
  <div class="help" id="instHelp" hidden></div>
 </div>
-<div class="vabar" id="vaBar" hidden><span id="vaTx"></span><button class="mini" id="vaBack">Админ руу буцах</button></div>
 <main>
  <div class="row chips" id="chips" aria-label="Хичээл сонгох" style="display:none"></div>
  <div class="row tabs" role="tablist">
@@ -848,16 +844,11 @@ const fb=window.firebase;let auth=null,db=null,me=null,udoc=null,unsubU=null,exp
 const P=CFG.plans||[{days:14,label:'2 долоо хоног',price:'3,000₮'},{days:30,label:'1 сар',price:'5,000₮'}];
 const fmt=d=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 const TRIAL_DAYS=3;
-let isAdm=false,VA='admin';try{VA=sessionStorage.getItem('hanzVA')||'admin'}catch(e){}
-const vaOn=()=>isAdm&&VA!=='admin';
-const paidU=()=>vaOn()?null:udoc&&udoc.paidUntil&&udoc.paidUntil.toDate?udoc.paidUntil.toDate():null;
-const trialU=()=>vaOn()?(VA==='trial'?new Date(Date.now()+2.5*864e5):null):udoc&&udoc.createdAt&&udoc.createdAt.toDate?new Date(udoc.createdAt.toDate().getTime()+TRIAL_DAYS*864e5):null;
-function vaUI(){$('#vaRow').hidden=!isAdm;$('#admBtn').hidden=!isAdm;$('#vaSel').value=VA;
- const on=vaOn();$('#vaBar').hidden=!on;if(on)$('#vaTx').textContent='👁 Харагдац: '+(VA==='free'?'төлбөргүй хэрэглэгч':'туршилтын хэрэглэгч')}
-function vaSet(v){VA=v;try{sessionStorage.setItem('hanzVA',v)}catch(e){}vaUI();checkPaid();renderAcc()}
-function admProbe(u){db.collection('prog').doc('__probe').get().then(()=>{if(!me||me.uid!==u.uid)return;isAdm=true;vaUI();if(vaOn()){checkPaid();renderAcc()}}).catch(()=>{isAdm=false})}
-$('#vaSel').onchange=()=>vaSet($('#vaSel').value);
-$('#vaBack').onclick=()=>vaSet('admin');
+let isAdm=false;
+const paidU=()=>udoc&&udoc.paidUntil&&udoc.paidUntil.toDate?udoc.paidUntil.toDate():null;
+const trialU=()=>udoc&&udoc.createdAt&&udoc.createdAt.toDate?new Date(udoc.createdAt.toDate().getTime()+TRIAL_DAYS*864e5):null;
+function admUI(){$('#admBtn').hidden=!isAdm}
+function admProbe(u){db.collection('prog').doc('__probe').get().then(()=>{if(!me||me.uid!==u.uid)return;isAdm=true;admUI()}).catch(()=>{isAdm=false;admUI()})}
 const AE=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const adm={pay:[],users:[]};
 const admMsg=t=>{$('#admMsg').textContent=t};
@@ -967,7 +958,7 @@ function openBuyOrAuth(){me?openBuy():($('#auth').hidden=false)}
 if(!fb||!CFG.firebase||!CFG.firebase.apiKey){$('#offline').hidden=false}
 else{try{fb.initializeApp(CFG.firebase);auth=fb.auth();db=fb.firestore();
  auth.onAuthStateChanged(async u=>{if(unsubU){unsubU();unsubU=null}me=u;udoc=null;
-  if(!u){isAdm=false;vaUI();lockAll();renderAcc();$('#auth').hidden=false;return}
+  if(!u){isAdm=false;admUI();lockAll();renderAcc();$('#auth').hidden=false;return}
   $('#auth').hidden=true;renderAcc();gLoad(u);admProbe(u);
   try{await ensureProfile(u)}catch(e){console.log(e)}
   unsubU=db.collection('users').doc(u.uid).onSnapshot(s=>{udoc=s.data()||{};renderAcc();checkPaid()},e=>console.log(e))})}
