@@ -142,6 +142,19 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
 #seal{cursor:pointer;-webkit-tap-highlight-color:transparent}#seal:active{transform:scale(.94)}
 .prow{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.prow span{color:var(--mute);flex:none}.prow b{text-align:right;overflow-wrap:anywhere;font-weight:600}
 .psec{font:700 12px var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 2px}.prow.on b{color:var(--jade)}
+.htx{flex:1;min-width:0}.menub{flex:none;margin-left:auto;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center}.menub[hidden]{display:none}.menub:active{transform:scale(.94)}
+.accbar.pop{display:none;flex-direction:column;align-items:stretch;gap:10px;padding:14px;margin:6px max(4vw,16px) 0;max-width:none;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r)}
+.accbar.pop.open{display:flex}.accbar.pop .stat{padding:10px 12px}.accbar.pop .idtag{align-self:flex-start}
+.accbar.pop .mrow{display:flex;gap:8px;flex-wrap:wrap}
+@media(min-width:1000px){.accbar.pop{margin:6px auto 0;width:calc(980px - 2*max(4vw,16px))}}
+.tab .ti{display:none}
+@media(max-width:760px){
+main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.row.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;overflow:visible;background:var(--card);border:0;border-top:1.5px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:4px 0;font-size:12px;border:0;margin:0;border-radius:12px}
+.tabs .tab .ti{display:block;font-size:22px;line-height:1}
+.tabs .tab.on{background:var(--soft)}
+.offline{bottom:84px!important}.ptoast{bottom:96px!important}.du-inv{bottom:84px!important}}
 .accbar{max-width:980px;margin:4px auto 0;padding:0 max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px}
 .idtag{background:var(--soft);border-radius:10px;padding:6px 6px 6px 10px;display:inline-flex;align-items:center;gap:6px}.idtag b{font-size:16px;letter-spacing:1px}
 .stat{color:var(--mute)}.stat.on{color:var(--jade);font-weight:600}
@@ -246,14 +259,15 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
 <noscript><p style="padding:20px">Ханз цээжлэх — хятад хэлний 450 үг, ханз, дуудлага, дасгалыг монголоор. Ажиллуулахын тулд JavaScript асаана уу.</p></noscript>
 <header>
  <div class="seal hz" id="seal" role="button" tabindex="0" aria-label="Миний мэдээлэл">字</div>
- <div><h1>Ханз цээжлэх</h1><p class="sub">Хятад хэлний анхан шат · 10 хичээл · <span id="total"></span> үг</p></div>
+ <div class="htx"><h1>Ханз цээжлэх</h1><p class="sub">Хятад хэлний анхан шат · 10 хичээл · <span id="total"></span> үг</p></div>
+ <button class="menub" id="menuB" aria-label="Цэс" aria-expanded="false" hidden>☰</button>
 </header>
-<div class="accbar" id="acc" hidden>
+<div class="accbar pop" id="acc" hidden>
  <span class="idtag">ID <b id="myId">…</b><button class="mini" id="cpId" aria-label="ID хуулах">хуулах</button></span>
  <span class="stat" id="stat"></span>
- <button class="b red sm2" id="buyTop">Эрх авах</button>
+ <div class="mrow"><button class="b red sm2" id="buyTop">Эрх авах</button>
  <button class="mini" id="instTop" hidden>📲 Апп</button>
- <button class="mini" id="logout">Гарах</button>
+ <button class="mini" id="logout">Гарах</button></div>
 </div>
 <div class="inst" id="inst" hidden>
  <span>📲 <b>Апп болгон суулгах</b> — утасны нүүр дэлгэцэнд гарч, шууд нээгдэнэ</span>
@@ -264,11 +278,11 @@ details.all summary{cursor:pointer;font-weight:600;min-height:32px}
 <main>
  <div class="row chips" id="chips" aria-label="Хичээл сонгох" style="display:none"></div>
  <div class="row tabs" role="tablist">
-  <button class="tab on" data-t="path">Зам</button>
-  <button class="tab" data-t="prac">Дадлага</button>
-  <button class="tab" data-t="drill">Дасгал</button>
-  <button class="tab" data-t="list">Жагсаалт</button>
-  <button class="tab" data-t="duel">Тулаан</button>
+  <button class="tab on" data-t="path"><span class="ti">🗺️</span>Зам</button>
+  <button class="tab" data-t="prac"><span class="ti">🃏</span>Дадлага</button>
+  <button class="tab" data-t="drill"><span class="ti">✏️</span>Дасгал</button>
+  <button class="tab" data-t="list"><span class="ti">📋</span>Жагсаалт</button>
+  <button class="tab" data-t="duel"><span class="ti">⚔️</span>Тулаан</button>
  </div>
  <div class="seg pmode" id="pMode" role="group" aria-label="Дадлагын төрөл" style="display:none"><button class="on" data-p="cards">Карт</button><button data-p="quiz">Тест</button><button data-p="write">Бичих</button></div>
 
@@ -643,12 +657,10 @@ async function openProf(){
  if(!me){const a=$('#auth');if(a)a.hidden=false;return}
  const m=$('#prof'),B=$('#pfB'),t=++tok;m.hidden=false;
  const sid=(udoc&&udoc.shortId)||'…',u=until(),on=!!(u&&u>new Date());
- const cr=udoc&&udoc.createdAt&&udoc.createdAt.toDate?udoc.createdAt.toDate():null;
  let nm='';try{nm=(localStorage.getItem('hanzName')||'').trim()}catch(e){}
- const prov=((me.providerData&&me.providerData[0])||{}).providerId==='google.com'?'Google':'Имэйл, нууц үг';
  const g=G||{},steps=Object.values(g.done||{}).reduce((a,v)=>a+(+v||0),0),tx=g.td===dkey()?(g.tx||0):0;
  const st=on?(inTrial()?'Үнэгүй туршилт':'Төлбөртэй эрх идэвхтэй'):(u?'Эрх дууссан':'Үнэгүй (зөвхөн 1-р хичээл)');
- const head=R('Нэр',nm||('ID '+sid))+R('Имэйл',me.email||'—')+R('ID',sid)+R('Нэвтрэх арга',prov)+(cr?R('Бүртгүүлсэн',fmt(cr).slice(0,10)):'');
+ const head=R('Нэр',nm||('ID '+sid))+R('Имэйл',me.email||'—')+R('ID',sid);
  const acc=R('Төлөв',st,on?'on':'')+R(on?'Хүчинтэй хугацаа':(u?'Дууссан':'Хугацаа'),u?fmt(u):'—');
  const lrn=R('🔥 Streak',(g.streak||0)+' өдөр')+R('⚡ Нийт XP',num(g.xp)+' XP')+R('Өнөөдөр',tx+' / '+(g.goal||20)+' XP')+R('Дуусгасан шат',num(steps));
  const mk=d=>`<div class="psec">Хэрэглэгч</div>${head}<div class="psec">Эрх</div>${acc}<div class="psec">Сурлага</div>${lrn}<div class="psec">Тулаан</div>${d}`;
@@ -656,6 +668,11 @@ async function openProf(){
  let d=R('Түвшин','—');
  try{const s=await duLoadSt();if(s){const w=s.wins||0,n=duLv(w);d=R('Түвшин',n+' · '+duTitle(n))+R('Ялалт',w)+R('Тоглосон',s.games||0)}}catch(e){console.log(e)}
  if(t===tok&&!m.hidden)B.innerHTML=mk(d)}
+const menuClose=()=>{$('#acc').classList.remove('open');$('#menuB').setAttribute('aria-expanded','false')};
+$('#menuB').onclick=e=>{e.stopPropagation();const o=$('#acc').classList.toggle('open');$('#menuB').setAttribute('aria-expanded',o?'true':'false')};
+$('#acc').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='cpId')menuClose()});
+document.addEventListener('click',e=>{if(!e.target.closest('#acc')&&!e.target.closest('#menuB'))menuClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape')menuClose()});
 seal.onclick=openProf;
 seal.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProf()}};
 $('#prof').onclick=e=>{if(e.target.id==='prof'||e.target.closest('.mx'))$('#prof').hidden=true};
@@ -821,7 +838,7 @@ async function loadLocked(){try{const s=await db.collection('content').doc('lock
 function checkPaid(){const u=until();clearTimeout(expT);
  if(u&&u>new Date()){loadLocked();const ms=u-new Date();if(ms<2147483647)expT=setTimeout(()=>{lockAll();renderAcc()},ms+1000)}
  else lockAll()}
-function renderAcc(){$('#acc').hidden=!me;if(!me)return;
+function renderAcc(){$('#acc').hidden=!me;$('#menuB').hidden=!me;if(!me){$('#acc').classList.remove('open');return}
  if(udoc&&udoc.shortId){$('#bId').textContent=udoc.shortId;$('#bId2').textContent=udoc.shortId}
  $('#myId').textContent=udoc&&udoc.shortId||'…';const u=until(),on=u&&u>new Date();
  $('#stat').className='stat'+(on?' on':'');
