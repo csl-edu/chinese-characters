@@ -157,6 +157,9 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .offline{bottom:84px!important}.ptoast{bottom:96px!important}.du-inv{bottom:84px!important}}
 .vrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute)}.vrow select{flex:1;min-width:150px;min-height:36px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:600 14px var(--fm);padding:0 8px}
 .vabar{position:sticky;top:0;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px max(4vw,16px);background:#b45309;color:#fff;font-size:14px;font-weight:600}.vabar[hidden]{display:none}.vabar .mini{background:#fff;color:#7c2d12;border-color:#fff}
+.admbox{max-width:640px}.admq{width:100%;box-sizing:border-box;min-height:40px;margin:6px 0 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:500 15px var(--fm);padding:0 12px}
+.arow{display:flex;gap:10px 14px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.arow small{display:block;color:var(--mute);margin-top:2px}.arow .on{color:var(--jade);font-weight:600}.arow>div:first-child{min-width:0;overflow-wrap:anywhere}
+.abt{display:flex;gap:6px;flex-wrap:wrap}.abt .mini.ok{background:var(--jade);border-color:var(--jade);color:#fff}
 .accbar{max-width:980px;margin:4px auto 0;padding:0 max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px}
 .idtag{background:var(--soft);border-radius:10px;padding:6px 6px 6px 10px;display:inline-flex;align-items:center;gap:6px}.idtag b{font-size:16px;letter-spacing:1px}
 .stat{color:var(--mute)}.stat.on{color:var(--jade);font-weight:600}
@@ -267,6 +270,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 <div class="accbar pop" id="acc" hidden>
  <span class="idtag">ID <b id="myId">…</b><button class="mini" id="cpId" aria-label="ID хуулах">хуулах</button></span>
  <span class="stat" id="stat"></span>
+ <button class="mini" id="admBtn" hidden>🛠 Админ самбар — хоног эрх олгох</button>
  <div class="vrow" id="vaRow" hidden><span>👁 Админ: харах горим</span><select id="vaSel"><option value="admin">Админ (бүх эрх)</option><option value="free">Төлбөргүй хэрэглэгч</option><option value="trial">Туршилтын хэрэглэгч</option></select></div>
  <div class="mrow"><button class="b red sm2" id="buyTop">Эрх авах</button>
  <button class="mini" id="instTop" hidden>📲 Апп</button>
@@ -362,6 +366,18 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  <div class="ls-top"><button class="ls-x" id="lsX" aria-label="Хичээлээс гарах">×</button><div class="ls-bar"><i id="lsBar"></i></div></div>
  <div class="ls-body" id="lsBody"></div>
  <div class="ls-foot" id="lsFoot"></div>
+</div>
+<div class="modal" id="adm" hidden>
+ <div class="mbox admbox" role="dialog" aria-modal="true" aria-labelledby="admT">
+  <button class="mx" aria-label="Хаах">×</button>
+  <h2 id="admT">🛠 Админ самбар</h2>
+  <p class="meta" id="admMsg">Хэрэглэгчийн хоног эрхийг эндээс нэмнэ.</p>
+  <div class="psec">Төлбөрийн хүсэлт</div><div id="admP"></div>
+  <div class="psec">Хэрэглэгчид (шинэ нь дээр)</div>
+  <input id="admQ" class="admq" inputmode="search" autocomplete="off" placeholder="ID (6 орон) эсвэл имэйлээр хайх">
+  <div id="admU"></div>
+  <button class="mini" id="admR" style="margin-top:12px">↻ Шинэчлэх</button>
+ </div>
 </div>
 <div class="modal" id="prof" hidden>
  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="pfT">
@@ -836,12 +852,61 @@ let isAdm=false,VA='admin';try{VA=sessionStorage.getItem('hanzVA')||'admin'}catc
 const vaOn=()=>isAdm&&VA!=='admin';
 const paidU=()=>vaOn()?null:udoc&&udoc.paidUntil&&udoc.paidUntil.toDate?udoc.paidUntil.toDate():null;
 const trialU=()=>vaOn()?(VA==='trial'?new Date(Date.now()+2.5*864e5):null):udoc&&udoc.createdAt&&udoc.createdAt.toDate?new Date(udoc.createdAt.toDate().getTime()+TRIAL_DAYS*864e5):null;
-function vaUI(){$('#vaRow').hidden=!isAdm;$('#vaSel').value=VA;
+function vaUI(){$('#vaRow').hidden=!isAdm;$('#admBtn').hidden=!isAdm;$('#vaSel').value=VA;
  const on=vaOn();$('#vaBar').hidden=!on;if(on)$('#vaTx').textContent='👁 Харагдац: '+(VA==='free'?'төлбөргүй хэрэглэгч':'туршилтын хэрэглэгч')}
 function vaSet(v){VA=v;try{sessionStorage.setItem('hanzVA',v)}catch(e){}vaUI();checkPaid();renderAcc()}
 function admProbe(u){db.collection('prog').doc('__probe').get().then(()=>{if(!me||me.uid!==u.uid)return;isAdm=true;vaUI();if(vaOn()){checkPaid();renderAcc()}}).catch(()=>{isAdm=false})}
 $('#vaSel').onchange=()=>vaSet($('#vaSel').value);
 $('#vaBack').onclick=()=>vaSet('admin');
+const AE=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const adm={pay:[],users:[]};
+const admMsg=t=>{$('#admMsg').textContent=t};
+const tsd=x=>x&&x.toDate?x.toDate():null;
+function admState(u){const n=new Date(),p=tsd(u.paidUntil),c=tsd(u.createdAt),tr=c?new Date(c.getTime()+TRIAL_DAYS*864e5):null;
+ if(p&&p>n)return['on','Төлбөртэй · '+fmt(p)+' хүртэл'];if(tr&&tr>n)return['on','Туршилт · '+fmt(tr)+' хүртэл'];return['','Эрхгүй'+(p?' (дууссан '+fmt(p).slice(0,10)+')':'')]}
+function admRender(){
+ $('#admP').innerHTML=adm.pay.length?adm.pay.map(x=>`<div class="arow"><div><b>ID ${AE(x.shortId)}</b> · ${AE(x.email||'')}<small>${AE(x.days)} хоног · ${AE(x.price||'')}${tsd(x.createdAt)?' · '+fmt(tsd(x.createdAt)):''}</small></div><div class="abt"><button class="mini ok" data-pay="${AE(x.id)}" data-a="ok">Батлах +${AE(x.days)}</button><button class="mini" data-pay="${AE(x.id)}" data-a="no">Татгалзах</button></div></div>`).join(''):'<p class="meta">Хүлээгдэж буй хүсэлт алга.</p>';
+ const q=($('#admQ').value||'').trim().toLowerCase();
+ const L=adm.users.filter(u=>!q||String(u.shortId||'').includes(q)||String(u.email||'').toLowerCase().includes(q));
+ $('#admU').innerHTML=L.length?L.slice(0,60).map(u=>{const[st,tx]=admState(u);return `<div class="arow"><div><b>ID ${AE(u.shortId||'—')}</b> · ${AE(u.email||'')}<small class="${st}">${AE(tx)}</small></div><div class="abt">${P.map(p=>`<button class="mini" data-uid="${AE(u.uid)}" data-d="${+p.days}">+${+p.days}</button>`).join('')}<button class="mini" data-uid="${AE(u.uid)}" data-d="x">Өөр…</button></div></div>`}).join(''):'<p class="meta">Олдсонгүй. 6 оронтой ID бичээд Enter дарвал шууд хайна.</p>'}
+async function admLoad(){
+ $('#admP').innerHTML=$('#admU').innerHTML='<p class="meta">Ачаалж байна…</p>';
+ try{const[ps,us]=await Promise.all([db.collection('payments').where('status','==','pending').limit(50).get(),db.collection('users').orderBy('createdAt','desc').limit(100).get()]);
+  adm.pay=ps.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((tsd(b.createdAt)||0)-(tsd(a.createdAt)||0)));
+  adm.users=us.docs.map(d=>Object.assign({uid:d.id},d.data()));admRender()}
+ catch(e){console.log(e);$('#admP').innerHTML=$('#admU').innerHTML='<p class="meta">Алдаа: '+AE(e.message||e)+'</p>'}}
+async function admFind(sid){
+ try{const s=await db.collection('shortIds').doc(sid).get();if(!s.exists){admMsg('ID '+sid+' олдсонгүй.');return}
+  const uid=s.data().uid,u=await db.collection('users').doc(uid).get();if(!u.exists){admMsg('Бүртгэл олдсонгүй.');return}
+  adm.users=adm.users.filter(x=>x.uid!==uid);adm.users.unshift(Object.assign({uid},u.data()));admRender();admMsg('ID '+sid+' олдлоо.')}
+ catch(e){admMsg('Алдаа: '+(e.message||e))}}
+async function admGrant(uid,days,payId){
+ const ref=db.collection('users').doc(uid),s=await ref.get(),d=s.data()||{},cur=tsd(d.paidUntil),now=Date.now();
+ let t=days>0?Math.max(now,cur?cur.getTime():0)+days*864e5:(cur?cur.getTime():now)+days*864e5;
+ if(t<now)t=now-1000;
+ const nm=(d.email||'')+' (ID '+(d.shortId||'?')+')',w=days>0?'+'+days+' хоног нэмэх':Math.abs(days)+' хоног хасах';
+ if(!confirm(nm+'\n'+w+'\nШинэ хугацаа: '+(t>now?fmt(new Date(t)):'дуусна')+'\n\nҮргэлжлүүлэх үү?'))return;
+ await ref.update({paidUntil:fb.firestore.Timestamp.fromMillis(t)});
+ if(payId)await db.collection('payments').doc(payId).update({status:'approved',approvedAt:fb.firestore.FieldValue.serverTimestamp()});
+ const k=adm.users.find(x=>x.uid===uid);if(k)k.paidUntil=fb.firestore.Timestamp.fromMillis(t);
+ if(payId)adm.pay=adm.pay.filter(x=>x.id!==payId);
+ admRender();admMsg('✅ '+nm+' — '+w+'. Шинэ хугацаа: '+(t>now?fmt(new Date(t)):'дууссан'))}
+$('#admBtn').onclick=()=>{if(!isAdm)return;$('#adm').hidden=false;admMsg('Хэрэглэгчийн хоног эрхийг эндээс нэмнэ.');admLoad()};
+$('#admR').onclick=admLoad;
+$('#admQ').oninput=admRender;
+$('#admQ').onkeydown=e=>{if(e.key!=='Enter')return;const q=$('#admQ').value.trim();if(/^\d{6}$/.test(q)&&!adm.users.some(u=>u.shortId===q))admFind(q)};
+$('#adm').onclick=async e=>{
+ if(e.target.id==='adm'||e.target.closest('.mx')){$('#adm').hidden=true;return}
+ const b=e.target.closest('button');if(!b||!isAdm)return;
+ try{
+  if(b.dataset.pay){const x=adm.pay.find(y=>y.id===b.dataset.pay);if(!x)return;
+   if(b.dataset.a==='ok')await admGrant(x.uid,+x.days,x.id);
+   else if(confirm('ID '+x.shortId+' хүсэлтийг татгалзах уу?')){await db.collection('payments').doc(x.id).update({status:'rejected'});adm.pay=adm.pay.filter(y=>y.id!==x.id);admRender();admMsg('Татгалзлаа.')}}
+  else if(b.dataset.uid){let d=b.dataset.d;
+   if(d==='x'){d=parseInt(prompt('Хэдэн хоног? (хасах бол хасах тоо, жишээ нь -3)','7'),10);if(!d)return}
+   await admGrant(b.dataset.uid,+d)}
+ }catch(err){console.log(err);admMsg('Алдаа: '+(err.message||err))}};
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#adm').hidden=true});
 const until=()=>{const a=paidU(),b=trialU();return a&&b?(a>b?a:b):(a||b)};
 const inTrial=()=>{const a=paidU(),b=trialU(),n=new Date();return !!(b&&b>n&&!(a&&a>n))};
 function lockAll(){if(!UNL)return;W=W.filter(w=>FREE.includes(w.l));DR=DR.filter(d=>FREE.includes(d.l));UNL=false;refresh()}
