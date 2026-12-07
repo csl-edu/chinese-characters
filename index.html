@@ -198,7 +198,10 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .bl-combo{position:fixed;left:50%;top:38%;font:900 34px var(--fm);color:#ffb347;text-shadow:0 0 18px #ff7a00,0 3px 8px #000;pointer-events:none;z-index:4;white-space:nowrap;animation:blcombo 1s ease-out forwards}@keyframes blcombo{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-44px) scale(1)}}
 .bl-ear{align-self:center;min-height:44px;padding:0 20px;border-radius:22px;border:0;background:#4f46e5;color:#fff;font:700 18px var(--fm);cursor:pointer}.bl-ear:active{transform:scale(.96)}
 .bl-mo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bl-mo button{padding:10px 6px;border-radius:12px;border:1.5px solid #ffffff2e;background:#ffffff10;color:#fff;cursor:pointer;font:inherit}.bl-mo button.on{background:#4f46e5;border-color:#a5b4fc}.bl-mo b{display:block;font-size:15px}.bl-mo small{display:block;opacity:.75;font-size:12px;margin-top:3px;line-height:1.3}
-@media(prefers-reduced-motion:reduce){.bl-in.shake,.bl-pt,.bl-combo,.bl-ship.fire{animation-duration:.01s}.bl.hit,.mi.boom,.mi.bad,.mi.away,.bl-laser,.bl-pop{animation-duration:.01s}}
+.mt.pu .mi{border-radius:50%;font-size:28px;background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 55%,#92400e);border-color:#fff8;box-shadow:0 0 22px #fbbf24aa;animation:blpu .8s ease-in-out infinite alternate}@keyframes blpu{to{transform:scale(1.12)}}
+.mt.boss .mi{background:radial-gradient(circle at 35% 30%,#f0abfc 0%,#a21caf 46%,#4a044e 100%);border-color:#f0abfc;box-shadow:0 0 26px #d946efaa}
+#blSky.slow{box-shadow:inset 0 0 70px #38bdf877}
+@media(prefers-reduced-motion:reduce){.mt.pu .mi{animation:none}.bl-in.shake,.bl-pt,.bl-combo,.bl-ship.fire{animation-duration:.01s}.bl.hit,.mi.boom,.mi.bad,.mi.away,.bl-laser,.bl-pop{animation-duration:.01s}}
 .accbar{max-width:980px;margin:4px auto 0;padding:0 max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px}
 .idtag{background:var(--soft);border-radius:10px;padding:6px 6px 6px 10px;display:inline-flex;align-items:center;gap:6px}.idtag b{font-size:16px;letter-spacing:1px}
 .stat{color:var(--mute)}.stat.on{color:var(--jade);font-weight:600}
@@ -961,7 +964,7 @@ let blMute=false;try{blMute=localStorage.getItem('hanzBlMu')==='1'}catch(e){}
 function blCtx(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
 function blTone(f0,f1,d,type,vol,delay){const c=blCtx();if(!c||blMute)return;const t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.03)}
 function blNoise(d,vol,f0,f1){const c=blCtx();if(!c||blMute)return;const n=Math.floor(c.sampleRate*d),buf=c.createBuffer(1,n,c.sampleRate),a=buf.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const sr=c.createBufferSource();sr.buffer=buf;const fl=c.createBiquadFilter();fl.type='lowpass';const t=c.currentTime;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+d);const g=c.createGain();g.gain.value=vol;sr.connect(fl).connect(g).connect(c.destination);sr.start()}
-const BS={laser:()=>blTone(1100,180,.14,'sawtooth',.07),boom:()=>{blNoise(.4,.35,2600,120);blTone(160,40,.3,'sine',.25)},good:()=>{blTone(660,660,.12,'sine',.12);blTone(990,990,.18,'sine',.12,.09)},bad:()=>{blTone(180,70,.28,'square',.1);blNoise(.18,.18,900,150)},miss:()=>blTone(420,110,.5,'triangle',.14),combo:()=>[523,659,784,1047].forEach((f,i)=>blTone(f,f,.14,'triangle',.1,i*.07)),win:()=>[523,659,784,1047,1319].forEach((f,i)=>blTone(f,f,.22,'sine',.12,i*.11)),lose:()=>[392,330,262,196].forEach((f,i)=>blTone(f,f*.97,.3,'triangle',.12,i*.16))};
+const BS={laser:()=>blTone(1100,180,.14,'sawtooth',.07),boom:()=>{blNoise(.4,.35,2600,120);blTone(160,40,.3,'sine',.25)},good:()=>{blTone(660,660,.12,'sine',.12);blTone(990,990,.18,'sine',.12,.09)},bad:()=>{blTone(180,70,.28,'square',.1);blNoise(.18,.18,900,150)},miss:()=>blTone(420,110,.5,'triangle',.14),combo:()=>[523,659,784,1047].forEach((f,i)=>blTone(f,f,.14,'triangle',.1,i*.07)),win:()=>[523,659,784,1047,1319].forEach((f,i)=>blTone(f,f,.22,'sine',.12,i*.11)),pu:()=>{blTone(880,1320,.15,'sine',.12);blTone(1320,1760,.2,'sine',.1,.08)},lose:()=>[392,330,262,196].forEach((f,i)=>blTone(f,f*.97,.3,'triangle',.12,i*.16))};
 function blMuUI(){$('#blMu').textContent=blMute?'🔇':'🔊'}
 function blBurst(x,y,col){for(let i=0;i<10;i++){const d=document.createElement('div');d.className='bl-pt';const a=Math.PI*2*i/10+Math.random()*.5,r=50+Math.random()*50;d.style.cssText=`left:${x}px;top:${y}px;--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r).toFixed(0)}px;background:${col}`;$('#bl').appendChild(d);setTimeout(()=>d.remove(),700)}}
 function blShake(){const e=$('#blIn');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
@@ -995,12 +998,18 @@ function blStart(rev){
   const seen=new Set(),uniq=[];shuffle(P.slice()).forEach(w=>{const c=blCore(w.h);if(seen.has(c)||seen.has('m'+w.m))return;seen.add(c);seen.add('m'+w.m);uniq.push(w)});
   if(uniq.length<8)return blSetup('Энэ хичээлд үг хүрэлцэхгүй байна. Өөр хичээл сонгоно уу.');q=uniq.slice(0,BLQ)}
  try{localStorage.setItem('hanzBlP',JSON.stringify(blPref))}catch(e){}
- BL={v:blPref.v,mode:blPref.mode,review:!!(rev&&rev.length),cfg:BLV[blPref.v],q,all,qi:-1,lives:3,score:0,ok:0,streak:0,best:0,miss:[],ms:[],raf:0,last:0,state:'wait',tried:false};
- BL.nq=BL.q.length;$('#blOv').hidden=true;$('#blSky').innerHTML='';blUI();blNext();
+ BL={v:blPref.v,mode:blPref.mode,review:!!(rev&&rev.length),cfg:BLV[blPref.v],q,all,qi:-1,lives:3,score:0,ok:0,bossOk:0,bosses:0,boss:null,bossFor:-1,isBoss:false,pus:[],slowUntil:0,streak:0,best:0,miss:[],ms:[],raf:0,last:0,state:'wait',tried:false};
+ BL.nq=BL.q.length;$('#blOv').hidden=true;$('#blSky').classList.remove('slow');$('#blSky').innerHTML='';blUI();blNext();
  BL.last=performance.now();BL.raf=requestAnimationFrame(blTick)}
 function blNext(){
- if(!BL)return;BL.qi++;if(BL.qi>=BL.nq||BL.lives<=0)return blEnd();
- const w=BL.q[BL.qi],k=BL.cfg.k,sky=$('#blSky'),SW=sky.clientWidth,SH=sky.clientHeight;
+ if(!BL)return;if(BL.lives<=0)return blEnd();
+ let w,boss=false;
+ if(BL.boss&&BL.boss.hp>0){boss=true;w=BL.boss.words[BL.boss.i++%BL.boss.words.length]}
+ else{BL.boss=null;
+  if(BL.qi>=0&&BL.qi+1<BL.nq&&(BL.qi+1)%5===0&&BL.bossFor!==BL.qi){BL.bossFor=BL.qi;const pl=shuffle(BL.q.slice(0,BL.qi+1));BL.boss={hp:3,max:3,i:0,words:pl.slice(0,3)};boss=true;w=BL.boss.words[BL.boss.i++]}
+  else{BL.qi++;if(BL.qi>=BL.nq)return blEnd();w=BL.q[BL.qi]}}
+ BL.isBoss=boss;
+ const k=BL.cfg.k,sky=$('#blSky'),SW=sky.clientWidth,SH=sky.clientHeight;
  BL.w=w;BL.tried=false;BL.H=SH;BL.W=SW;
  const wl=[...blCore(w.h)].length;
  const ds=shuffle(BL.all.filter(x=>blCore(x.h)!==blCore(w.h)&&x.m!==w.m));
@@ -1008,26 +1017,41 @@ function blNext(){
  const pick=[],sh=new Set([blCore(w.h)]);for(const x of ds){if(pick.length>=k-1)break;const c=blCore(x.h);if(sh.has(c))continue;sh.add(c);pick.push(x)}
  const items=shuffle([w,...pick]),slots=shuffle([...Array(items.length).keys()]);
  const base=Math.max(72,Math.min(104,SW/(items.length>4?3.7:3.3)));
- const T=BL.cfg.T*Math.max(.55,1-.025*BL.streak);
+ const T=BL.cfg.T*Math.max(.45,1-.04*BL.streak)*(boss?.9:1);
  sky.innerHTML='';BL.ms=[];
- items.forEach((it,i)=>{const c=blCore(it.h),len=[...c].length,sz=base*(len<=2?1:len===3?1.12:1.22);
+ items.forEach((it,i)=>{const c=blCore(it.h),len=[...c].length,sz=base*(len<=2?1:len===3?1.12:1.22)*(boss?1.12:1);
   const fs=Math.min(sz*.38,sz*.8/Math.max(len,1)),sw=SW/items.length;
   let cx=(slots[i]+.5)*sw+(Math.random()-.5)*sw*.25;cx=Math.max(sz/2+4,Math.min(SW-sz/2-4,cx));
-  const el=document.createElement('div');el.className='mt';el.style.width=el.style.height=sz+'px';
+  const el=document.createElement('div');el.className='mt'+(boss?' boss':'');el.style.width=el.style.height=sz+'px';
   el.innerHTML=`<button type="button" class="mi" style="font-size:${fs}px"><span>${esc(c)}</span></button>`;
   const m={el,x:cx-sz/2,y:-sz-Math.random()*SH*.4,sz,v:(SH+sz)/T*(.92+Math.random()*.16),amp:4+Math.random()*10,fr:.8+Math.random()*.8,ph:Math.random()*6.28,w:it,t:it===w,dead:false};
   el.querySelector('.mi').addEventListener('pointerdown',ev=>{ev.preventDefault();blHit(m)});
   sky.appendChild(el);BL.ms.push(m);blPos(m)});
- $('#blQ').innerHTML=BL.mode==='listen'?`<span class="bl-qn">${BL.qi+1}/${BL.nq}</span><button type="button" class="bl-ear" data-act="ear">🔊 Дахин сонсох</button>${BL.cfg.hint?`<small>${esc(w.m)}</small>`:''}`:`<span class="bl-qn">${BL.qi+1}/${BL.nq}</span><b>${esc(w.m)}</b>${BL.cfg.hint?`<small>${esc(w.p)}</small>`:''}`;
+ BL.pus=[];if(!boss&&BL.qi>=1&&Math.random()<.3)blSpawnPU(T);
+ $('#blQ').innerHTML=BL.mode==='listen'?`<span class="bl-qn">${blQn()}</span><button type="button" class="bl-ear" data-act="ear">🔊 Дахин сонсох</button>${BL.cfg.hint?`<small>${esc(w.m)}</small>`:''}`:`<span class="bl-qn">${blQn()}</span><b>${esc(w.m)}</b>${BL.cfg.hint?`<small>${esc(w.p)}</small>`:''}`;
  if(BL.mode==='listen')setTimeout(()=>{if(BL&&BL.w===w&&BL.state==='play')blSay(w)},250);
  $('#blQ').classList.remove('miss');$('#blPg').style.width=(BL.qi/BL.nq*100)+'%';BL.state='play'}
+function blQn(){return BL.isBoss&&BL.boss?'👾 БОСС '+'💜'.repeat(Math.max(0,BL.boss.hp))+'🖤'.repeat(BL.boss.max-Math.max(0,BL.boss.hp)):(BL.qi+1)+'/'+BL.nq}
+function blSpawnPU(T){const sky=$('#blSky'),kinds=BL.lives<3?['life','slow','bomb']:['slow','bomb'],kd=kinds[Math.floor(Math.random()*kinds.length)];
+  const ic={life:Math.random()<.5?'⭐':'🛡',slow:'⏳',bomb:'💣'}[kd],sz=58,el=document.createElement('div');el.className='mt pu';el.style.width=el.style.height=sz+'px';
+  el.innerHTML=`<button type="button" class="mi" aria-label="Хүч">${ic}</button>`;
+  const p={el,x:Math.max(4,Math.min(BL.W-sz-4,Math.random()*(BL.W-sz))),y:-sz-BL.H*(.15+Math.random()*.3),sz,v:(BL.H+sz)/(T*1.25),amp:6,fr:1.2,ph:Math.random()*6.28,k:kd,dead:false};
+  el.querySelector('.mi').addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();blPU(p)});
+  sky.appendChild(el);BL.pus.push(p);blPos(p)}
+function blPU(p){
+  if(!BL||BL.state!=='play'||p.dead)return;p.dead=true;const[cx,cy]=blShoot(p);p.el.remove();BS.pu();blBurst(cx,cy,'#7dd3fc');let t='';
+  if(p.k==='life'){if(BL.lives<3){BL.lives++;t='+1 ❤️'}else{BL.score+=20;t='+20'}}
+  else if(p.k==='slow'){BL.slowUntil=performance.now()+5000;const sk=$('#blSky');sk.classList.add('slow');clearTimeout(BL.slowT);BL.slowT=setTimeout(()=>sk.classList.remove('slow'),5000);t='⏳ Удааширлаа'}
+  else{BL.ms.forEach(o=>{if(!o.t&&!o.dead){o.dead=true;o.el.firstChild.classList.add('away')}});t='💣 Цэвэрлэв'}
+  blFx('bl-pop',cx-30,cy-20,t);blUI()}
 function blPos(m){m.el.style.transform=`translate(${(m.x+Math.sin(m.ph)*m.amp).toFixed(1)}px,${m.y.toFixed(1)}px)`}
 function blTick(now){
  if(!BL)return;BL.raf=requestAnimationFrame(blTick);
- const dt=Math.min(.05,(now-BL.last)/1000);BL.last=now;if(BL.state!=='play')return;
- for(const m of BL.ms){if(m.dead)continue;m.y+=m.v*dt;m.ph+=m.fr*dt;blPos(m);
+ const dt=Math.min(.05,(now-BL.last)/1000);BL.last=now;if(BL.state!=='play')return;const sf=now<BL.slowUntil?.4:1;
+ for(const m of BL.ms){if(m.dead)continue;m.y+=m.v*dt*sf;m.ph+=m.fr*dt*sf;blPos(m);
   if(m.t&&m.y+m.sz*.7>=BL.H){blMiss(m);return}
-  if(!m.t&&m.y>BL.H+m.sz){m.dead=true;m.el.remove()}}}
+  if(!m.t&&m.y>BL.H+m.sz){m.dead=true;m.el.remove()}}
+ for(const p of BL.pus){if(p.dead)continue;p.y+=p.v*dt;p.ph+=p.fr*dt;blPos(p);if(p.y>BL.H+p.sz){p.dead=true;p.el.remove()}}}
 function blCenter(m){const r=m.el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
 function blFx(cls,x,y,txt,a,len){const d=document.createElement('div');d.className=cls;
  if(cls==='bl-laser'){d.style.cssText=`left:${x}px;top:${y}px;width:${len}px;--a:${a}deg`}else{d.textContent=txt;d.style.cssText=`left:${x}px;top:${y}px`}
@@ -1039,12 +1063,13 @@ function blShoot(m){const s=$('#blShip').getBoundingClientRect(),sx=s.left+s.wid
 function blHit(m){
  if(!BL||BL.state!=='play'||m.dead)return;m.dead=true;
  const[cx,cy]=blShoot(m);
- if(m.t){BL.state='wait';m.el.firstChild.classList.add('boom');BL.ok++;BL.streak++;BL.best=Math.max(BL.best,BL.streak);
+ if(m.t){BL.state='wait';m.el.firstChild.classList.add('boom');if(BL.isBoss)BL.bossOk++;else BL.ok++;BL.streak++;BL.best=Math.max(BL.best,BL.streak);
   const pts=10+Math.min(BL.streak,10)*2+(m.y<BL.H*.5?5:0);BL.score+=pts;blFx('bl-pop',cx-14,cy-20,'+'+pts);
   BS.boom();BS.good();blBurst(cx,cy,'#ffd86b');if(BL.mode!=='listen')blSay(BL.w);
+  if(BL.isBoss&&BL.boss){BL.boss.hp--;if(BL.boss.hp<=0){BL.bosses++;BL.score+=50;BS.combo();blFx('bl-pop',Math.max(8,cx-70),cy-64,'👾 Босс ялагдлаа! +50')}}
   if(BL.streak%5===0){BS.combo();blCombo(BL.streak)}
-  $('#blQ').classList.add('miss');$('#blQ').innerHTML=`<span class="bl-qn">${BL.qi+1}/${BL.nq}</span><small>Зөв!</small><b>${esc(blCore(BL.w.h))}</b><small>${esc(BL.w.p)} · ${esc(BL.w.m)}</small>`;
-  BL.ms.forEach(o=>{if(o!==m&&!o.dead){o.dead=true;o.el.firstChild.classList.add('away')}});
+  $('#blQ').classList.add('miss');$('#blQ').innerHTML=`<span class="bl-qn">${blQn()}</span><small>Зөв!</small><b>${esc(blCore(BL.w.h))}</b><small>${esc(BL.w.p)} · ${esc(BL.w.m)}</small>`;
+  BL.ms.forEach(o=>{if(o!==m&&!o.dead){o.dead=true;o.el.firstChild.classList.add('away')}});BL.pus.forEach(q=>{q.dead=true;q.el.remove()});
   blUI();setTimeout(blNext,700)}
  else{m.el.firstChild.classList.add('bad');BL.lives--;BL.streak=0;if(!BL.tried){BL.tried=true;BL.miss.push(BL.w)}
   BS.bad();blShake();blBurst(cx,cy,'#ff6b6b');const b=$('#bl');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');blUI();
@@ -1052,12 +1077,12 @@ function blHit(m){
 function blMiss(m){
  BL.state='wait';BL.lives--;BL.streak=0;if(!BL.tried){BL.tried=true;BL.miss.push(BL.w)}
  m.el.firstChild.classList.add('right');$('#blQ').classList.add('miss');
- $('#blQ').innerHTML=`<span class="bl-qn">${BL.qi+1}/${BL.nq}</span><small>Зөв хариулт</small><b>${esc(blCore(BL.w.h))}</b><small>${esc(BL.w.p)} · ${esc(BL.w.m)}</small>`;
+ $('#blQ').innerHTML=`<span class="bl-qn">${blQn()}</span><small>Зөв хариулт</small><b>${esc(blCore(BL.w.h))}</b><small>${esc(BL.w.p)} · ${esc(BL.w.m)}</small>`;
  BS.miss();blShake();const b=$('#bl');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');blUI();
  setTimeout(()=>{if(BL)BL.lives<=0?blEnd():blNext()},1500)}
 function blEnd(){
  if(!BL)return;cancelAnimationFrame(BL.raf);BL.raf=0;BL.state='end';
- const xp=BL.ok,today=dkey(),ans=Math.min(BL.nq,BL.qi+(BL.lives>0?0:1))||1;
+ const xp=BL.ok+BL.bossOk,today=dkey(),ans=Math.min(BL.nq,BL.qi+(BL.lives>0?0:1))||1;
  let ext=false,goal=false;
  if(xp>0){const before=gToday();if(G.last!==today){G.streak=G.last===yday()?G.streak+1:1;G.last=today;ext=true}
   if(G.td!==today){G.td=today;G.tx=0}G.tx+=xp;G.xp+=xp;gSaveL();gPush();goal=before<G.goal&&G.tx>=G.goal}
@@ -1069,7 +1094,7 @@ function blEnd(){
  ov.innerHTML=`<div class="blc"><div class="bl-logo">${won?'🏆':'💥'}</div><h2>${BL.review?(won?'Давтлага дууслаа!':'Хөлөг сүйрлээ'):(won?'Төгслөө!':'Хөлөг сүйрлээ')}</h2>
   ${rec&&BL.score>0?'<p class="bl-rec">🎉 Шинэ рекорд!</p>':''}
   <div class="bl-res"><div><b>${BL.score}</b><span>Оноо</span></div><div><b>${BL.ok}/${ans}</b><span>Зөв</span></div><div><b>${BL.best}</b><span>Урт цуваа</span></div><div><b>+${xp}</b><span>XP</span></div></div>
-  ${ext?`<p class="bl-note">🔥 Өдрийн цуваа ${G.streak} боллоо!</p>`:''}${goal?'<p class="bl-note">Өнөөдрийн зорилго биеллээ!</p>':''}
+  ${BL.bosses?`<p class="bl-note">👾 Босс ялсан: ${BL.bosses}</p>`:''}${ext?`<p class="bl-note">🔥 Өдрийн цуваа ${G.streak} боллоо!</p>`:''}${goal?'<p class="bl-note">Өнөөдрийн зорилго биеллээ!</p>':''}
   ${miss.length?`<div class="bl-l">Дахин давтах үгс</div><div class="bl-ms">${miss.map(w=>`<div><b>${esc(blCore(w.h))}</b> <i>${esc(w.p)}</i> — ${esc(w.m)}</div>`).join('')}</div>`:''}
   ${missAll.length?`<button class="bl-go" data-act="rev">🔁 Андуурсан ${missAll.length} үгээр давтах</button><button class="bl-ghost" data-act="go">Дахин тоглох</button>`:'<button class="bl-go" data-act="go">Дахин тоглох</button>'}<button class="bl-ghost" data-act="setup">Тохиргоо</button><button class="bl-ghost" data-act="close">Гарах</button></div>`}
 $('#bl').onclick=e=>{
