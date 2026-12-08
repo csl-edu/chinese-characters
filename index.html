@@ -278,6 +278,11 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .opt{position:relative}.opt .okey{position:absolute;left:10px;top:8px;font:600 12px var(--fm);color:var(--mute);border:1.5px solid var(--line);border-radius:6px;min-width:20px;line-height:18px}
 .opt.sel{border-color:#1c7ed6;background:color-mix(in srgb,#1c7ed6 10%,var(--card));color:#1c7ed6}
 .opt:disabled{cursor:default}
+.du-sk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:38px;margin:8px 0 0}
+.sk{min-height:36px;padding:0 14px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px var(--fm);cursor:pointer}.sk:disabled{opacity:.45;cursor:default}
+.sk-i{font-size:13px;color:var(--mute)}
+.du-fz{margin-top:12px;padding:8px;border-radius:var(--rb);background:color-mix(in srgb,#38bdf8 18%,var(--card));border:1.5px solid #38bdf8;text-align:center;font-weight:700}
+.opt.gone{opacity:.25}
 .ls-foot{border-top:1.5px solid var(--line);padding:14px max(4vw,16px) calc(14px + env(safe-area-inset-bottom))}
 .ls-fi{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .ls-msg{flex:1 1 240px;font-weight:700;font-size:20px}.ls-msg small{display:block;font-weight:400;font-size:16px;margin-top:2px}.ls-msg .hz{font-size:20px}
@@ -1172,7 +1177,7 @@ else{try{fb.initializeApp(CFG.firebase);auth=fb.auth();db=fb.firestore();
  catch(e){console.log(e);$('#offline').hidden=false}}
 
 /* ---------- 1 vs 1 ---------- */
-const DQ=10,DT=10000;let du=null;
+const DQ=15,DT=10000;let du=null;
 const dv=()=>$('#dv');
 const duPaid=()=>{const u=until();return !!(me&&u&&u>new Date()&&UNL)};
 const duName=()=>{let n='';try{n=(localStorage.getItem('hanzName')||'').trim()}catch(e){}return n.slice(0,20)||('ID '+(udoc&&udoc.shortId||''))};
@@ -1211,7 +1216,7 @@ function duLobby(msg,bad){duStop();
 function duSaveName(){const i=$('#duN');if(!i)return;try{localStorage.setItem('hanzName',i.value.trim().slice(0,20))}catch(e){}}
 function duBuild(){const ws=shuffle(W.filter(w=>isOpen(w.l)));const pick=[],seenH=new Set(),seenM=new Set();
  for(const w of ws){if(pick.length>=DQ)break;if(seenH.has(w.h)||seenM.has(w.m))continue;seenH.add(w.h);seenM.add(w.m);pick.push(w)}
- const modes=shuffle(['hm','hm','hm','hm','hm','hm','mh','mh','mh','mh']);
+ const modes=shuffle(['hm','hm','hm','hm','hm','hm','hm','hm','mh','mh','mh','mh','mh','mh','mh']);
  return pick.map((w,i)=>{const k=modes[i]==='hm'?'m':'h';const o=[w[k]];
   for(const x of shuffle(ws.slice())){if(o.length>=4)break;if(x[k]&&!o.includes(x[k]))o.push(x[k])}
   const os=shuffle(o.slice());return {q:k==='m'?w.h:w.m,z:k==='m',o:os,a:os.indexOf(w[k])}})}
@@ -1260,29 +1265,44 @@ function duWatch(code,host,qs,re,sub){duStop();du={code,host,qs,i:-1,s:0,n:0,opp
   if(d.status==='cancel'){duLobby('Өрөө хаагдлаа.');return}
   if(d.status==='play'&&du.state==='wait'){const ou=host?d.guest:d.host;
    db.collection('stats').doc(ou).get().then(x=>{if(du){du.oppLv=duLv((x.data()||{}).wins||0);duHud()}}).catch(e=>console.log(e));
-   du.unsubP=db.collection('duels').doc(code).collection('p').doc(ou).onSnapshot(p=>{if(!du)return;du.opp=p.data()||{n:0,s:0,done:false};duHud();if(du.state==='fin')duCheck();else if(du.state==='end'||du.state==='again')duAgainCheck()},e=>console.log(e));
+   du.unsubP=db.collection('duels').doc(code).collection('p').doc(ou).onSnapshot(p=>{if(!du)return;du.opp=p.data()||{n:0,s:0,done:false};duHud();duFrz('o',du.opp.fz||0);if(du.state==='fin')duCheck();else if(du.state==='end'||du.state==='again')duAgainCheck()},e=>console.log(e));
    duCountdown()}},e=>{console.log(e);duLobby('Холболт тасарлаа.',1)})}
-function duPut(){if(!du)return;db.collection(du.mode==='t'?'teams':'duels').doc(du.code).collection('p').doc(me.uid).set({n:du.n,s:du.s,done:du.n>=DQ||du.state==='fin',name:duName(),next:du.next||''}).catch(e=>console.log(e))}
+function duPut(){if(!du)return;db.collection(du.mode==='t'?'teams':'duels').doc(du.code).collection('p').doc(me.uid).set({n:du.n,s:du.s,done:du.n>=DQ||du.state==='fin',name:duName(),next:du.next||'',fz:du.fz||0}).catch(e=>console.log(e))}
 function duHudHTML(){if(du.mode==='t')return tmHudHTML();const o=du.opp||{};return `<div class="du-vs" id="duHud">
  <div class="du-p me">Түв ${duLv(duW())} · ${esc(duName())}<b>${du.s}</b><span>${du.n}/${DQ}</span><div class="du-bar"><i style="width:${du.n/DQ*100}%"></i></div></div>
  <div class="du-p">${du.oppLv?'Түв '+du.oppLv+' · ':''}${esc(du.oppName)}<b>${o.s||0}</b><span>${o.n||0}/${DQ}${o.done?' · дууссан':''}</span><div class="du-bar"><i style="width:${(o.n||0)/DQ*100}%"></i></div></div></div>`}
 function duHud(){const h=$('#duHud');if(h&&du)h.outerHTML=duHudHTML()}
-function duCountdown(){du.state='cd';duPut();let c=3;
+function duCountdown(){du.state='cd';du.sk=[];du.st=0;du.earn=0;du.fz=0;du.fzs={};du.fr=0;du.dbl=false;du.h5=false;du.got='';duPut();let c=3;
  const draw=()=>{if(!du||du.state!=='cd')return;dv().innerHTML=duHudHTML()+`<p style="text-align:center">Тоглолт эхэлж байна</p><div class="du-big">${c}</div>`;
   if(c===0){duQ(0);return}c--;du.to=setTimeout(draw,1000)};draw()}
 function duQ(i){if(!du)return;du.state='play';du.i=i;if(i>=DQ){duFinish();return}
- const q=du.qs[i];du.ans=false;
- dv().innerHTML=duHudHTML()+`<div class="meta">Асуулт ${i+1}/${DQ}</div><div class="du-t"><i id="duT"></i></div>
+ const q=du.qs[i];du.ans=false;du.dbl=false;du.h5=false;
+ dv().innerHTML=duHudHTML()+`<div class="meta">Асуулт ${i+1}/${DQ}</div><div class="du-t"><i id="duT"></i></div><div class="du-sk" id="duSk"></div>
  <div class="du-big${q.z?' hz':''}" style="${q.z?'':'font-size:clamp(22px,5vw,30px);font-weight:700'}">${esc(q.q)}</div>
  <div class="opts">${q.o.map((t,k)=>`<button class="opt${q.z?'':' hzo'}" data-a="opt" data-k="${k}">${esc(t)}</button>`).join('')}</div>
  <div class="btns"><button class="b" data-a="quit">Бууж өгөх</button></div>`;
- du.t0=performance.now();const t=$('#duT');t.style.width='100%';requestAnimationFrame(()=>requestAnimationFrame(()=>{t.style.transition=`width ${DT}ms linear`;t.style.width='0%'}));
+ duSkUI();if((du.fr||0)>performance.now())duFrApply();du.t0=performance.now();const t=$('#duT');t.style.width='100%';requestAnimationFrame(()=>requestAnimationFrame(()=>{t.style.transition=`width ${DT}ms linear`;t.style.width='0%'}));
  du.to=setTimeout(()=>duAnswer(-1),DT)}
-function duAnswer(k){if(!du||du.state!=='play'||du.ans)return;du.ans=true;clearTimeout(du.to);const q=du.qs[du.i];const ok=k===q.a;
- if(ok)du.s+=100+Math.round(50*Math.max(0,1-(performance.now()-du.t0)/DT));du.n=du.i+1;
+function duAnswer(k){if(!du||du.state!=='play'||du.ans||(k>=0&&(du.fr||0)>performance.now()))return;du.ans=true;clearTimeout(du.to);const q=du.qs[du.i];const ok=k===q.a;
+ if(ok){let pt=100+Math.round(50*Math.max(0,1-(performance.now()-du.t0)/DT));if(du.dbl)pt*=2;du.s+=pt;duStreak(true)}else duStreak(false);du.dbl=false;du.n=du.i+1;
  const bs=[...document.querySelectorAll('#dv .opt')];bs.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});if(!ok&&bs[k])bs[k].classList.add('bad');
  const tt=$('#duT');if(tt){tt.style.transition='none';tt.style.width=getComputedStyle(tt).width}
- duPut();duHud();du.to=setTimeout(()=>duQ(du.i+1),900)}
+ duSkUI();duPut();duHud();du.to=setTimeout(()=>duQ(du.i+1),900)}
+const SKN={h:'💡 50/50',d:'✖️2 оноо',f:'❄️ Царцаах'};
+function tmEnemy(u){const d=du.d;if(!d)return false;const i=TS.findIndex(k=>d[k]===u),mt=du.my<2?0:1;return i>=0&&(i<2?0:1)!==mt}
+function duStreak(ok){if(!ok){du.st=0;return}du.st++;
+ if(du.st>=3&&du.earn<3&&du.sk.length<2){du.st=0;du.earn++;const k=['h','d','f'][Math.floor(Math.random()*3)];du.sk.push(k);du.got='🎁 Шинэ скилл: '+SKN[k]}}
+function duSkUI(){const e=$('#duSk');if(!e||!du)return;
+ e.innerHTML=(du.sk||[]).map(k=>`<button type="button" class="sk" data-a="skill" data-k="${k}"${du.ans?' disabled':''}>${SKN[k]}</button>`).join('')+`<span class="sk-i">${du.earn>=3&&!(du.sk||[]).length?'':'🔥 '+(du.st||0)+'/3'+((du.sk||[]).length||du.earn?'':' · 3 зөв хариулбал скилл авна')}${du.dbl?' · ✖️2 идэвхтэй':''}${du.got?' · '+du.got:''}</span>`;du.got=''}
+function duSkill(k){if(!du||du.state!=='play'||du.ans)return;const i=(du.sk||[]).indexOf(k);if(i<0)return;
+ if(k==='h'){if(du.h5)return;const q=du.qs[du.i],bs=[...document.querySelectorAll('#dv .opt')],w=shuffle(bs.map((b,j)=>j).filter(j=>j!==q.a)).slice(0,2);w.forEach(j=>{bs[j].disabled=true;bs[j].classList.add('gone')});du.h5=true}
+ else if(k==='d'){if(du.dbl)return;du.dbl=true}
+ else{if(du.fz>=3)return;du.fz++;du.got='❄️ Өрсөлдөгч царцлаа!';duPut()}
+ du.sk.splice(i,1);duSkUI();beep(true)}
+function duFrz(key,n){if(!du)return;du.fzs=du.fzs||{};const p=du.fzs[key]||0;du.fzs[key]=n;if(n>p&&du.state==='play'){du.fr=performance.now()+2000;if(!du.ans)duFrApply()}}
+function duFrApply(){const bs=[...document.querySelectorAll('#dv .opt')];if(!bs.length)return;bs.forEach(b=>b.disabled=true);
+ let z=$('#duFz');if(!z){z=document.createElement('div');z.id='duFz';z.className='du-fz';const o=$('#dv .opts');if(o)o.parentNode.insertBefore(z,o)}z.textContent='❄️ Царцлаа! Түр хариулах боломжгүй';
+ clearTimeout(du.frt);du.frt=setTimeout(()=>{const z=$('#duFz');if(z)z.remove();if(du&&!du.ans)document.querySelectorAll('#dv .opt').forEach(b=>{if(!b.classList.contains('gone'))b.disabled=false})},Math.max(50,du.fr-performance.now()))}
 function duFinish(){du.state='fin';duPut();
  dv().innerHTML=duHudHTML()+`<p style="text-align:center">Та дууслаа. ${du.mode==='t'?'Бусад тоглогчдыг':'Өрсөлдөгчөө'} хүлээж байна…</p><div class="btns"><button class="b" data-a="lobby">Хүлээхгүй, гарах</button></div>`;
  du.wt=setTimeout(()=>{if(du&&du.state==='fin')duResult(true)},60000);duCheck()}
@@ -1315,7 +1335,7 @@ function tmWatch(code){duStop();du={mode:'t',code,host:false,qs:null,i:-1,s:0,n:
   if(d.status==='wait'){tmRoom();if(TS.every(k=>d[k]))tmRef(code).update({status:'play'}).catch(()=>{});return}
   if(d.status==='play'&&du.state==='wait'){
    TS.forEach(k=>{const u=d[k];if(!u||u===me.uid)return;
-    du.unsubs.push(tmRef(code).collection('p').doc(u).onSnapshot(p=>{if(!du)return;du.ps[u]=p.data()||{};duHud();
+    du.unsubs.push(tmRef(code).collection('p').doc(u).onSnapshot(p=>{if(!du)return;du.ps[u]=p.data()||{};duHud();if(tmEnemy(u))duFrz(u,du.ps[u].fz||0);
      if(du.state==='fin')duCheck();else if(du.state==='end'||du.state==='again')tmAgainCheck()},e=>console.log(e)))});
    duCountdown()}},e=>{console.log(e);duLobby('Холболт тасарлаа.',1)})}
 function tmSlot(i){const d=du.d,u=d[TS[i]];
@@ -1394,7 +1414,7 @@ async function duInvite(uid,name){duSaveName();duMsg('Урилга илгээж 
  duWatch(code,true,qs,name||'Өрсөлдөгч',`${esc(name||'Өрсөлдөгч')}-д урилга илгээлээ. Тэр «Тоглох» дармагц тоглолт эхэлнэ.`)}
 $('#duel').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='auth')$('#auth').hidden=false;else if(a==='blast')blOpen();else if(a==='buy')openBuy();else if(a==='new')duCreate();else if(a==='join')duJoin();
- else if(a==='opt')duAnswer(+b.dataset.k);else if(a==='again')duAgain();else if(a==='lobby'){if(du&&(du.state==='end'||du.state==='again')){du.next='bye';duPut()}duLobby()}else if(a==='top')duTop();else if(a==='onl')duOnline();else if(a==='inv'){b.disabled=true;duInvite(b.dataset.u,b.dataset.n)}
+ else if(a==='opt')duAnswer(+b.dataset.k);else if(a==='skill')duSkill(b.dataset.k);else if(a==='again')duAgain();else if(a==='lobby'){if(du&&(du.state==='end'||du.state==='again')){du.next='bye';duPut()}duLobby()}else if(a==='top')duTop();else if(a==='onl')duOnline();else if(a==='inv'){b.disabled=true;duInvite(b.dataset.u,b.dataset.n)}
  else if(a==='tnew')tmCreate();else if(a==='tslot')tmMove(+b.dataset.i);else if(a==='tleave')tmLeave();else if(a==='tonl')duOnline('tinv');
  else if(a==='tinv'){b.disabled=true;tmInvite(b.dataset.u,b)}
  else if(a==='tcancel'){const c=du&&du.code;duStop();if(c)db.collection('teams').doc(c).update({status:'cancel'}).catch(e=>console.log(e));duLobby()}
