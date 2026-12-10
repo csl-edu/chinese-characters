@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Хятад хэлийг анхнаас нь монголоор сур: 450 үг, ханз бичих дасгал, пиньинь, дуудлага, жишээ өгүүлбэр, 280 гаруй дасгал. Утсан дээр апп шиг ажиллана.">
+<meta name="description" content="Хятад хэлийг анхнаас нь монголоор сур: 550 үг, ханз бичих дасгал, пиньинь, дуудлага, жишээ өгүүлбэр, 380 гаруй дасгал. Утсан дээр апп шиг ажиллана.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ханз цээжлэх — хятад хэл монголоор">
-<meta property="og:description" content="450 үг, ханз бичих, дуудлага, жишээ өгүүлбэр, дасгал. 1-р хичээл үнэгүй.">
+<meta property="og:description" content="550 үг, ханз бичих, дуудлага, жишээ өгүүлбэр, дасгал. 1-р хичээл үнэгүй.">
 <meta property="og:image" content="icon-512.png">
 <meta property="og:locale" content="mn_MN">
 <meta name="theme-color" content="#c8102e">
@@ -308,10 +308,10 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 <link rel="stylesheet" href="theme.css">
 </head>
 <body>
-<noscript><p style="padding:20px">Ханз цээжлэх — хятад хэлний 450 үг, ханз, дуудлага, дасгалыг монголоор. Ажиллуулахын тулд JavaScript асаана уу.</p></noscript>
+<noscript><p style="padding:20px">Ханз цээжлэх — хятад хэлний 550 үг, ханз, дуудлага, дасгалыг монголоор. Ажиллуулахын тулд JavaScript асаана уу.</p></noscript>
 <header>
  <div class="seal hz" id="seal" role="button" tabindex="0" aria-label="Миний мэдээлэл">字</div>
- <div class="htx"><h1>Ханз цээжлэх</h1><p class="sub">Хятад хэлний анхан шат · 10 хичээл · <span id="total"></span> үг</p></div>
+ <div class="htx"><h1>Ханз цээжлэх</h1><p class="sub">Хятад хэлний анхан шат · 13 хичээл · <span id="total"></span> үг</p></div>
  <button class="menub" id="menuB" aria-label="Цэс" aria-expanded="false" hidden>☰</button>
 </header>
 <div class="accbar pop" id="acc" hidden>
@@ -452,7 +452,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="aT">
   <div class="seal hz" style="margin-bottom:10px">字</div>
   <h2 id="aT">Ханз цээжлэх</h2>
-  <p>Хятад хэлийг анхнаас нь монголоор сур: 450 үг, пиньинь, дуудлага, ханз бичих, жишээ өгүүлбэр, 280 гаруй дасгал. 1-р хичээл үнэгүй.</p>
+  <p>Хятад хэлийг анхнаас нь монголоор сур: 550 үг, пиньинь, дуудлага, ханз бичих, жишээ өгүүлбэр, 380 гаруй дасгал. 1-р хичээл үнэгүй.</p>
   <p>Шинээр бүртгүүлбэл <b>бүх хичээлийг 3 хоног үнэгүй</b> үзнэ. Бүртгүүлэхэд таньд өөрийн ID олгогдоно.</p>
   <div id="aGsi" style="display:flex;justify-content:center;min-height:44px;margin:4px 0 12px"></div>
   <div class="aor">эсвэл имэйлээр</div>
@@ -470,7 +470,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="bT">
   <button class="mx" id="bClose" aria-label="Хаах">×</button>
   <h2 id="bT">Эрх авах</h2>
-  <p>1-р хичээл үнэгүй. 2–10-р хичээлийн <b id="bCount"></b> сонгосон хугацаанд нээгдэнэ.</p>
+  <p>1-р хичээл үнэгүй. 2–13-р хичээлийн <b id="bCount"></b> сонгосон хугацаанд нээгдэнэ.</p>
   <div class="plans" id="bPlans"></div>
   <p class="small" id="bNow"></p>
   <ol class="steps">
@@ -488,7 +488,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 {
 const CFG=window.HANZ_CONFIG||{};
 const FREE=[1];
-const LOCKED_NW=424,LOCKED_ND=255;
+const LOCKED_NW=524,LOCKED_ND=355,LN=13,LA=Array.from({length:LN},(_,i)=>i+1);
 let W=[],DR=[],UNL=false;
 function addData(d){
  d.words.forEach(r=>W.push({id:W.length,h:r[0],p:r[1],t:r[2],m:r[3],l:r[4],s:r[5],sp:r[6],sm:r[7]}));
@@ -516,10 +516,10 @@ const spkI='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="
 
 const exHTML=w=>`<div class="ex"><div class="row" style="gap:10px;flex-wrap:nowrap"><div class="exs hz">${hl(w)}</div><button class="spk sm" data-say="${esc(w.s)}" aria-label="Өгүүлбэр сонсох">${spkI}</button></div><div class="exp">${esc(w.sp)}</div><div class="exm">${esc(w.sm)}</div></div>`;
 const lockI='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-const openL=()=>[1,2,3,4,5,6,7,8,9,10].filter(isOpen);
+const openL=()=>LA.filter(isOpen);
 function chips(){
  $('#total').textContent=UNL?W.length:W.length+LOCKED_NW;
- const c=[1,2,3,4,5,6,7,8,9,10].map(n=>{if(!isOpen(n))return `<button class="chip lock" data-l="${n}" aria-label="${n}-р хичээл түгжээтэй">${n} ${lockI}</button>`;
+ const c=LA.map(n=>{if(!isOpen(n))return `<button class="chip lock" data-l="${n}" aria-label="${n}-р хичээл түгжээтэй">${n} ${lockI}</button>`;
   const ws=W.filter(w=>w.l===n),k=ws.filter(w=>box(w)>=3).length;
   return `<button class="chip${S.sel.includes(n)?' on':''}" data-l="${n}">${n}<small>${k}/${ws.length}</small></button>`}).join('');
  const all=openL().every(n=>S.sel.includes(n));
@@ -613,7 +613,7 @@ const PUN=/^[，。？！、—]+$/;
 S.dr=S.dr||{};let dI=0,dAns=[],dBank=[],dDone=false;
 const dList=()=>DR.filter(d=>d.l===+$('#dLes').value);
 function dOpts(){const v=+$('#dLes').value||Math.min(...S.sel);
- $('#dLes').innerHTML=[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}">${n}-р хичээл${isOpen(n)?'':' (түгжээтэй)'}</option>`).join('');
+ $('#dLes').innerHTML=LA.map(n=>`<option value="${n}">${n}-р хичээл${isOpen(n)?'':' (түгжээтэй)'}</option>`).join('');
  $('#dLes').value=isOpen(v)?v:1;dI=0;dNew()}
 $('#dLes').innerHTML='<option value="1">1-р хичээл</option>';$('#dLes').value=1;
 function dNew(){const L=dList();if(dI>=L.length)dI=0;const d=L[dI];dDone=false;
@@ -684,7 +684,7 @@ async function gLoad(u){
   if(!r||r.xp!==G.xp||JSON.stringify(r.done||{})!==JSON.stringify(G.done))gPush()}catch(e){console.log(e)}}
 
 function pNodes(){const L=[];
- for(let n=1;n<=10;n++){
+ for(let n=1;n<=LN;n++){
   if(!isOpen(n)){L.push({n,lock:true,nodes:[]});continue}
   const ws=W.filter(w=>w.l===n);if(!ws.length){L.push({n,lock:true,nodes:[]});continue}
   const k=Math.ceil(ws.length/7),sz=Math.ceil(ws.length/k),nodes=[];
