@@ -328,6 +328,19 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .hkbrk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.hkbrk div{padding:12px;border:1.5px solid var(--line);border-radius:var(--rb);text-align:center}.hkbrk span{display:block;font-size:13px;color:var(--mute)}.hkbrk b{display:block;font-size:30px}.hkbrk small{color:var(--mute)}
 .hkwl{display:grid;gap:6px}.hkwd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.hkwd .hz{font-size:22px}.hkwd small{color:var(--mute);flex-basis:100%;margin-top:-2px}
 .hkdt{margin:14px 0}.hkdt summary{cursor:pointer;font:700 14px var(--fm);padding:8px 0}.hkrv{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.hkrv2{margin-top:6px;font-size:14px}.hkem{margin-right:6px}.hkem .hke{font-size:30px}
+.rcbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;font-size:14px}
+.rcbar label{display:flex;align-items:center;gap:6px}
+.rcbar .b{min-height:40px;flex:0 0 auto;padding:0 14px;font-size:15px}
+.rcbar select{min-height:40px}
+#rcOv{position:fixed;inset:0;z-index:44;background:var(--bg);overflow-y:auto;padding:12px max(4vw,16px) 40px}#rcOv[hidden]{display:none}
+#rcB{max-width:640px;margin:0 auto}
+.rcm{list-style:none;padding:0;margin:10px 0 0;text-align:left;font-size:16px}.rcm li{padding:6px 0;border-top:1px solid var(--line)}.rcm .hz{font-size:22px;font-weight:700}
+#rcN{position:fixed;left:12px;right:12px;bottom:84px;z-index:43;max-width:520px;margin:0 auto;background:var(--card);color:var(--ink);border:2px solid var(--jade);border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px rgb(0 0 0/.28);animation:rcin .35s ease-out}
+#rcN[hidden]{display:none}
+#rcN b{display:block;font-size:16px;margin-bottom:2px}#rcN p{margin:0 0 10px;font-size:15px}
+#rcN .btns{display:flex;gap:8px;flex-wrap:wrap}#rcN .b{min-height:44px;padding:0 12px;font-size:15px;flex:1 1 auto}
+@keyframes rcin{from{transform:translateY(20px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#rcN{animation:none}}
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -384,6 +397,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  </section>
 
  <section class="panel" id="quiz">
+  <div class="rcbar"><label>🔔 Сануулга: <select id="rcMin"><option value="0">Унтраах</option><option value="10">10 минут тутам</option><option value="15">15 минут тутам</option><option value="30">30 минут тутам</option><option value="60">1 цаг тутам</option></select></label><button class="b jade" id="rcNow">Одоо давтах</button></div>
   <div class="top"><span class="score" id="qScore"></span>
    <label>Төрөл: <select id="qMode"><option value="hm">Ханз → монгол утга</option><option value="mh">Монгол утга → ханз</option><option value="hp">Ханз → пиньинь</option><option value="fb">Өгүүлбэрийн хоосонд нөх</option></select></label></div>
   <div class="card q">
@@ -434,6 +448,8 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  </section>
 </main>
 
+<div id="rcN" hidden role="status"><b>🔔 Сануулга</b><p id="rcNt"></p><div class="btns"><button class="b jade" id="rcNq">📝 Шалгалт</button><button class="b" id="rcNg">🎮 Тоглоом</button><button class="b ghost" id="rcNl">Дараа</button></div></div>
+<div id="rcOv" hidden role="dialog" aria-modal="true" aria-label="Сануулга"><div id="rcB"></div></div>
 <div class="ls" id="ls" hidden role="dialog" aria-modal="true" aria-label="Хичээл">
  <div class="ls-top"><button class="ls-x" id="lsX" aria-label="Хичээлээс гарах">×</button><div class="ls-bar"><i id="lsBar"></i></div></div>
  <div class="ls-body" id="lsBody"></div>
@@ -589,7 +605,7 @@ function renderCard(){
 }
 function flip(){if(!cur||flipped)return;flipped=true;renderCard();say(cur.h)}
 const GAP=[0,6e4*10,864e5,3*864e5,7*864e5,21*864e5];
-function grade(ok){const s=S.box[cur.id]||{b:0};s.b=ok?Math.min(s.b+1,5):0;s.d=Date.now()+(ok?GAP[s.b]:0);S.box[cur.id]=s;save();
+function grade(ok){rcMark(cur);const s=S.box[cur.id]||{b:0};s.b=ok?Math.min(s.b+1,5):0;s.d=Date.now()+(ok?GAP[s.b]:0);S.box[cur.id]=s;save();
  if(!ok)cQ.splice(Math.min(4,cQ.length),0,cur);chips();newCard()}
 $('#cFace').onclick=()=>flipped?say(cur.h):flip();
 $('#cDir').onchange=()=>{flipped=false;renderCard()};
@@ -609,7 +625,7 @@ function qNew(){const p=pool();if(!p.length)return;const mode=$('#qMode').value;
  qScore()}
 function qScore(){$('#qScore').innerHTML=`Зөв: <b>${qr.ok}</b> / ${qr.n} · Дараалсан зөв: <b>${qr.st}</b>`}
 $('#qOpts').onclick=e=>{const b=e.target.closest('.opt');if(!b||qd)return;qd=true;
- const c=qa.ch[+b.dataset.i],ok=c===qa.w;qr.n++;if(ok){qr.ok++;qr.st++}else qr.st=0;
+ const c=qa.ch[+b.dataset.i],ok=c===qa.w;rcMark(qa.w);qr.n++;if(ok){qr.ok++;qr.st++}else qr.st=0;
  [...$('#qOpts').children].forEach((x,i)=>{if(qa.ch[i]===qa.w)x.classList.add('ok')});if(!ok)b.classList.add('bad');
  const s=S.box[qa.w.id]||{b:0,d:0};if(!ok){s.b=0;s.d=0;S.box[qa.w.id]=s;save()}
  $('#qAsk').insertAdjacentHTML('beforeend',`<div class="info" style="margin-top:8px"><span class="py" style="font-size:20px">${esc(qa.w.p)}</span> · <b>${esc(qa.w.h)}</b> — ${esc(qa.w.m)}</div><div style="text-align:left">${exHTML(qa.w)}</div>`);
@@ -633,7 +649,7 @@ function wNew(){const p=pool().filter(w=>w.t!=='PN');if(!p.length)return;
  $('#wProg').textContent=`Бичсэн үг: ${wn}`}
 $('#wClear').onclick=clr;
 $('#wShow').onclick=()=>{$('#wGhost').classList.toggle('show');const x=$('#wInfo .wx');if(x)x.style.display='block';say(ww.h)};
-$('#wNext').onclick=()=>{wn++;wNew()};
+$('#wNext').onclick=()=>{rcMark(ww);wn++;wNew()};
 
 /* ---------- Drill ---------- */
 const PUN=/^[，。？！、—]+$/;
@@ -840,7 +856,7 @@ function lRender(){const q=LS.Q[LS.i],w=q.w;
  const g=$('#lsGo');if(g)g.focus({preventScroll:true})}
 function lCheck(){const q=LS.Q[LS.i];let ok;
  if(q.k==='ord'){ok=LS.oa.map(x=>x.w).join('')===q.d.tk.filter(w=>!PUN.test(w)).join('');if(ok){S.dr[q.d.id]=1;save()}say(q.d.zh)}
- else{ok=LS.sel===q.w;const s=S.box[q.w.id]||{b:0,d:0};
+ else{ok=LS.sel===q.w;rcMark(q.w);const s=S.box[q.w.id]||{b:0,d:0};
   if(ok&&!q.re){s.b=Math.min(s.b+1,5);s.d=Date.now()+GAP[s.b]}else if(!ok){s.b=0;s.d=0}
   S.box[q.w.id]=s;save();say(q.k==='fb'?q.w.s:q.w.h)}
  LS.nq++;if(ok)LS.step++;else{LS.miss++;LS.Q.push(Object.assign({},q,q.ch?{ch:shuffle(q.ch.slice())}:{},{re:true}))}
@@ -1583,6 +1599,89 @@ function hkEnd(){const S=hkS;if(!S)return;clearInterval(S.iv);S.tok++;try{speech
  <div class="btns"><button class="b red" id="hkAg">Дахин өгөх</button><button class="b ghost" id="hkBk2">Буцах</button></div></div>`;
  window.scrollTo(0,0);const lv=hkHist[0].lv;$('#hkAg').onclick=()=>hkIntro(lv);$('#hkBk2').onclick=hkHome}
 function hkShow(){if(!hkS)hkHome()}
+
+/* ---------- Сануулга (recall): саяхан сурсан үгсийн шалгалт / тоглоом ---------- */
+const RCK='hanzRc';
+let RC={mins:15,last:Date.now(),p:{}};
+try{const v=JSON.parse(localStorage.getItem(RCK)||'null');if(v&&typeof v==='object'){RC.mins=[0,10,15,30,60].includes(v.mins)?v.mins:15;RC.last=+v.last||Date.now();RC.p=v.p&&typeof v.p==='object'?v.p:{}}}catch(e){}
+const rcSave=()=>{try{localStorage.setItem(RCK,JSON.stringify(RC))}catch(e){}};
+let rcS=null;
+function rcMark(w){if(!w||w.id==null||!isOpen(w.l))return;RC.p[w.id]=Date.now();
+ const ks=Object.keys(RC.p);if(ks.length>40){ks.sort((a,b)=>RC.p[a]-RC.p[b]).slice(0,ks.length-40).forEach(k=>delete RC.p[k])}rcSave()}
+const rcPend=()=>Object.keys(RC.p).map(k=>W[+k]).filter(w=>w&&isOpen(w.l));
+function rcPick(n){
+ let ws=rcPend().sort((a,b)=>box(a)-box(b)||RC.p[b.id]-RC.p[a.id]);
+ if(ws.length<n){const have=new Set(ws.map(w=>w.id));
+  const more=pool().filter(w=>!have.has(w.id)&&w.t!=='PN'&&S.box[w.id]).sort((a,b)=>box(a)-box(b));
+  ws=ws.concat(more.slice(0,n-ws.length));
+  if(ws.length<n){const h2=new Set(ws.map(w=>w.id));ws=ws.concat(shuffle(pool().filter(w=>!h2.has(w.id))).slice(0,n-ws.length))}}
+ return shuffle(ws.slice(0,n))}
+function rcQs(ws){
+ const hasV=voices&&voices.length>0;
+ const kinds=['hm','mh','hm','mh'].concat(hasV?['ls','ls']:[]);
+ return ws.map((w,i)=>{
+  const k=kinds[i%kinds.length];const key=k==='mh'?'h':'m';
+  let others=shuffle(W.filter(x=>x.id!==w.id&&isOpen(x.l)&&x[key]!==w[key]));
+  const same=others.filter(x=>x.t===w.t);others=[...same,...others];
+  const ch=[w];for(const o of others){if(ch.length>=4)break;if(!ch.some(c=>c[key]===o[key]))ch.push(o)}
+  return {w,k,key,ch:shuffle(ch)}})}
+const rcBusy=()=>{try{return !!(rcS||(!$('#bl').hidden)||hkS||du||LS||document.querySelector('.modal:not([hidden])')||document.hidden)}catch(e){return true}};
+function rcNudgeHide(){const n=$('#rcN');if(n)n.hidden=true}
+function rcTick(){if(!RC.mins||rcBusy())return;
+ if(Date.now()-RC.last<RC.mins*6e4)return;
+ if(rcPend().length<4)return;
+ const n=$('#rcN');if(!n||!n.hidden)return;
+ $('#rcNt').textContent=`Саяхан сурсан ${Math.min(8,rcPend().length)} үгээ давтъя`;n.hidden=false}
+function rcLater(){RC.last=Date.now()-RC.mins*6e4+5*6e4;rcSave();rcNudgeHide()}
+function rcStart(){rcNudgeHide();const ws=rcPick(8);if(ws.length<3){rcToast('Давтах үг хараахан алга. Эхлээд хэдэн карт үзээрэй.');return}
+ rcS={ws,Q:rcQs(ws),i:0,ok:0,miss:[],st:'q',sel:null};$('#rcOv').hidden=false;document.body.style.overflow='hidden';rcRender()}
+function rcToast(t){try{pToast(t)}catch(e){alert(t)}}
+function rcClose(){$('#rcOv').hidden=true;document.body.style.overflow='';rcS=null;try{speechSynthesis.cancel()}catch(e){};RC.last=Date.now();rcSave()}
+function rcRender(){if(!rcS)return;const s=rcS,box_=$('#rcB');
+ if(s.i>=s.Q.length){rcResult();return}
+ const q=s.Q[s.i],w=q.w,done=s.st==='done';
+ const ask=q.k==='hm'?`<div class="big hz${w.h.length>2?' long':''}">${esc(w.h)}</div><div class="meta">Утгыг ол</div>`
+  :q.k==='mh'?`<div class="big mn">${esc(w.m)}</div><div class="meta">Ханзыг ол</div>`
+  :`<div style="margin:6px 0"><button class="spk" data-rcsay="1" aria-label="Сонсох">${spkI}</button></div><div class="meta">Сонсоод утгыг ол</div>`;
+ const opts=q.ch.map((c,i)=>{let cls='opt'+(q.key==='h'?' hzo':'');if(done){if(c===w)cls+=' ok';else if(c===s.sel)cls+=' bad'}
+  return `<button class="${cls}" data-rco="${i}"${done?' disabled':''}>${esc(c[q.key])}</button>`}).join('');
+ const info=done?`<div class="info" style="margin-top:10px"><span class="py" style="font-size:20px">${esc(w.p)}</span> · <b>${esc(w.h)}</b> — ${esc(w.m)}</div><div style="text-align:left">${exHTML(w)}</div>`:'';
+ box_.innerHTML=`<div class="top" style="justify-content:space-between"><b>🔔 Сануулга</b><span class="score">${s.i+1} / ${s.Q.length}</span><button class="b ghost" id="rcX" aria-label="Хаах">✕</button></div>
+ <div class="bar" style="margin:6px 0 12px"><i style="width:${Math.round(s.i/s.Q.length*100)}%"></i></div>
+ <div class="card q"><div>${ask}</div><div class="opts">${opts}</div>${info}
+ <div class="btns" style="margin-top:12px">${done?`<button class="b jade" id="rcNx">${s.i+1>=s.Q.length?'Дүн харах':'Үргэлжлүүлэх'}</button>`:''}</div></div>`;
+ if(q.k==='ls'&&!done)setTimeout(()=>{if(rcS&&rcS.Q[rcS.i]===q)say(w.h)},250)}
+function rcAnswer(i){const s=rcS;if(!s||s.st!=='q')return;const q=s.Q[s.i];s.sel=q.ch[i];if(!s.sel)return;s.st='done';
+ const ok=s.sel===q.w,b=S.box[q.w.id]||{b:0,d:0};
+ if(ok){s.ok++;b.b=Math.min(b.b+1,5);b.d=Date.now()+GAP[b.b]}else{s.miss.push(q.w);b.b=0;b.d=0}
+ S.box[q.w.id]=b;save();try{beep(ok)}catch(e){}say(q.w.h);rcRender();chips()}
+function rcResult(){const s=rcS,n=s.Q.length,p=s.ok/n;
+ RC.p={};RC.last=Date.now();rcSave();
+ const miss=[...new Map(s.miss.map(w=>[w.id,w])).values()];
+ $('#rcB').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:54px;line-height:1.1">${p>=.9?'🏆':p>=.6?'👏':'💪'}</div>
+ <h2 style="margin:6px 0">${s.ok} / ${n}</h2><p class="meta">${p>=.9?'Гайхалтай! Бүгдийг сайн санаж байна.':p>=.6?'Сайн байна. Алдсан үгсээ дахин давтъя.':'Зүгээр, давтах тусам тогтоно. Алдсан үгсээ тоглоомоор давтъя.'}</p>
+ ${miss.length?`<ul class="rcm">${miss.map(w=>`<li><span class="hz">${esc(w.h)}</span> <span class="py">${esc(w.p)}</span> — ${esc(w.m)}</li>`).join('')}</ul>`:''}
+ <div class="btns" style="margin-top:14px"><button class="b jade" id="rcG">🎮 ${miss.length?'Алдсан үгсээр тоглох':'Тоглоом тоглох'}</button><button class="b" id="rcAg">🔁 Дахин шалгах</button><button class="b ghost" id="rcX">Хаах</button></div></div>`;
+ s.gameWs=miss.length?miss:s.ws}
+function rcGame(){const ws=(rcS&&rcS.gameWs)||[];rcClose();if(ws.length<1)return;try{blOpen();blStart(ws.slice())}catch(e){rcToast('Тоглоом эхлэхэд алдаа гарлаа')}}
+$('#rcOv').addEventListener('click',e=>{
+ const o=e.target.closest('[data-rco]');if(o){rcAnswer(+o.dataset.rco);return}
+ if(e.target.closest('[data-rcsay]')){if(rcS)say(rcS.Q[rcS.i].w.h);return}
+ if(e.target.closest('#rcNx')){rcS.i++;rcS.st='q';rcS.sel=null;rcRender();return}
+ if(e.target.closest('#rcX')){rcClose();return}
+ if(e.target.closest('#rcG')){rcGame();return}
+ if(e.target.closest('#rcAg')){rcClose();rcStart();return}});
+document.addEventListener('keydown',e=>{if(!rcS||$('#rcOv').hidden)return;
+ if(/^[1-4]$/.test(e.key)&&rcS.st==='q')rcAnswer(+e.key-1);
+ else if(e.key==='Enter'&&rcS.st==='done'){const b=$('#rcNx');if(b)b.click()}
+ else if(e.key==='Escape')rcClose()});
+$('#rcNow').onclick=rcStart;
+$('#rcMin').value=String(RC.mins);
+$('#rcMin').onchange=e=>{RC.mins=+e.target.value;RC.last=Date.now();rcSave();if(!RC.mins)rcNudgeHide()};
+$('#rcNq').onclick=rcStart;$('#rcNg').onclick=()=>{rcNudgeHide();const ws=rcPick(8);if(ws.length<3){rcToast('Давтах үг хараахан алга.');return}RC.last=Date.now();rcSave();rcS={ws,Q:[],i:0,ok:0,miss:[],st:'q',sel:null,gameWs:ws};rcGame()};
+$('#rcNl').onclick=rcLater;
+setTimeout(rcTick,6000);setInterval(rcTick,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(rcTick,1500)});
 
 chips();newCard();qNew();wNew();
 }
