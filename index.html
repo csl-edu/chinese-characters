@@ -348,7 +348,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 <noscript><p style="padding:20px">Ханз цээжлэх — хятад хэлний 550 үг, ханз, дуудлага, дасгалыг монголоор. Ажиллуулахын тулд JavaScript асаана уу.</p></noscript>
 <header>
  <div class="seal hz" id="seal" role="button" tabindex="0" aria-label="Миний мэдээлэл">字</div>
- <div class="htx"><h1>Ханз цээжлэх</h1><p class="sub">Хятад хэлний анхан шат · 13 хичээл · <span id="total"></span> үг</p></div>
+ <div class="htx"><h1>Ханз цээжлэх</h1><p class="sub">Хятад хэлний анхан шат · 17 хичээл · <span id="total"></span> үг</p></div>
  <button class="menub" id="menuB" aria-label="Цэс" aria-expanded="false" hidden>☰</button>
 </header>
 <div class="accbar pop" id="acc" hidden>
@@ -513,7 +513,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="bT">
   <button class="mx" id="bClose" aria-label="Хаах">×</button>
   <h2 id="bT">Эрх авах</h2>
-  <p>1-р хичээл үнэгүй. 2–13-р хичээлийн <b id="bCount"></b> сонгосон хугацаанд нээгдэнэ.</p>
+  <p>1-р хичээл үнэгүй. 2–17-р хичээлийн <b id="bCount"></b> сонгосон хугацаанд нээгдэнэ.</p>
   <div class="plans" id="bPlans"></div>
   <p class="small" id="bNow"></p>
   <ol class="steps">
@@ -531,7 +531,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 {
 const CFG=window.HANZ_CONFIG||{};
 const FREE=[1];
-const LOCKED_NW=524,LOCKED_ND=355,LN=13,LA=Array.from({length:LN},(_,i)=>i+1);
+const LOCKED_NW=677,LOCKED_ND=508,LN=17,LA=Array.from({length:LN},(_,i)=>i+1);
 let W=[],DR=[],UNL=false;
 function addData(d){
  d.words.forEach(r=>W.push({id:W.length,h:r[0],p:r[1],t:r[2],m:r[3],l:r[4],s:r[5],sp:r[6],sm:r[7]}));
