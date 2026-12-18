@@ -347,6 +347,9 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .hkcp{font-size:26px;display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}.hkcp small{font-size:11px;color:var(--mute)}
 .hkin{width:56px;height:52px;text-align:center;font:500 30px var(--fm);border:1.5px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);padding:0}
 .hkz{font-size:26px}
+.pyb{flex:none;margin-left:auto;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 20px var(--fh,inherit);line-height:1;cursor:pointer;display:grid;place-items:center;position:relative}.pyb:active{transform:scale(.94)}.pyb+.menub{margin-left:0}
+.pyb.off{color:var(--mute)}.pyb.off::after{content:"";position:absolute;left:9px;right:9px;top:50%;height:2px;background:var(--red);transform:rotate(-35deg);border-radius:1px}
+html.nopy .py,html.nopy .py0,html.nopy .exp,html.nopy td.p,html.nopy th.pyh,html.nopy .hpy,html.nopy .ltab .hpy,html.nopy .rgw .p{display:none!important}
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -355,6 +358,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 <header>
  <div class="seal hz" id="seal" role="button" tabindex="0" aria-label="Миний мэдээлэл">字</div>
  <div class="htx"><h1>Ханз цээжлэх</h1><p class="sub">Хятад хэлний анхан шат · 17 хичээл · <span id="total"></span> үг</p></div>
+ <button class="pyb" id="pyB" type="button" aria-pressed="true" aria-label="Пиньин асаах/унтраах" title="Пиньин асаах/унтраах">拼</button>
  <button class="menub" id="menuB" aria-label="Цэс" aria-expanded="false" hidden>☰</button>
 </header>
 <div class="accbar pop" id="acc" hidden>
@@ -449,7 +453,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
   <div id="lW">
   <div class="stats" id="stats"></div>
   <input type="search" id="lq" placeholder="Хайх: ханз, пиньинь эсвэл монгол утга">
-  <div class="card ltab" style="padding:6px 10px"><table><thead><tr><th>Ханз</th><th>Пиньинь</th><th>Утга</th><th class="n">Хич.</th><th></th></tr></thead><tbody id="lb"></tbody></table></div>
+  <div class="card ltab" style="padding:6px 10px"><table><thead><tr><th>Ханз</th><th class="pyh">Пиньинь</th><th>Утга</th><th class="n">Хич.</th><th></th></tr></thead><tbody id="lb"></tbody></table></div>
   </div>
  </section>
 </main>
@@ -634,7 +638,7 @@ $('#qOpts').onclick=e=>{const b=e.target.closest('.opt');if(!b||qd)return;qd=tru
  const c=qa.ch[+b.dataset.i],ok=c===qa.w;rcMark(qa.w);qr.n++;if(ok){qr.ok++;qr.st++}else qr.st=0;
  [...$('#qOpts').children].forEach((x,i)=>{if(qa.ch[i]===qa.w)x.classList.add('ok')});if(!ok)b.classList.add('bad');
  const s=S.box[qa.w.id]||{b:0,d:0};if(!ok){s.b=0;s.d=0;S.box[qa.w.id]=s;save()}
- $('#qAsk').insertAdjacentHTML('beforeend',`<div class="info" style="margin-top:8px"><span class="py" style="font-size:20px">${esc(qa.w.p)}</span> · <b>${esc(qa.w.h)}</b> — ${esc(qa.w.m)}</div><div style="text-align:left">${exHTML(qa.w)}</div>`);
+ $('#qAsk').insertAdjacentHTML('beforeend',`<div class="info" style="margin-top:8px"><span class="py" style="font-size:20px">${esc(qa.w.p)} · </span><b>${esc(qa.w.h)}</b> — ${esc(qa.w.m)}</div><div style="text-align:left">${exHTML(qa.w)}</div>`);
  say($('#qMode').value==='fb'?qa.w.s:qa.w.h);qScore()};
 $('#qNext').onclick=qNew;$('#qMode').onchange=qNew;
 
@@ -855,7 +859,7 @@ function lRender(){const q=LS.Q[LS.i],w=q.w;
  let msg='',btn='';
  if(LS.st==='intro')btn='<button class="b red" id="lsGo">Үргэлжлүүлэх</button>';
  else if(LS.st==='q'){const ready=q.k==='ord'?!LS.ob.length&&LS.oa.length:LS.sel;btn=`<button class="b jade" id="lsGo"${ready?'':' disabled'}>Шалгах</button>`}
- else{const ans=q.k==='ord'?`<span class="hz">${esc(q.d.zh)}</span> · ${esc(q.d.p)}`:`<span class="hz">${esc(w.h)}</span> · ${esc(w.p)} — ${esc(w.m)}`;
+ else{const ans=q.k==='ord'?`<span class="hz">${esc(q.d.zh)}</span><span class="py0"> · ${esc(q.d.p)}</span>`:`<span class="hz">${esc(w.h)}</span><span class="py0"> · ${esc(w.p)}</span> — ${esc(w.m)}`;
   msg=LS.st==='ok'?`<div class="ls-msg">${pick(['Зөв!','Гоё!','Сайн байна!','Яг зөв!'])}<small>${ans}</small></div>`:`<div class="ls-msg">Зөв хариулт:<small>${ans}</small></div>`;
   btn=`<button class="b ${LS.st==='ok'?'jade':'red'}" id="lsGo">Үргэлжлүүлэх</button>`}
  f.innerHTML=`<div class="ls-fi">${msg||'<div class="ls-msg"></div>'}${btn}</div>`;
@@ -901,7 +905,7 @@ function list(){const q=$('#lq').value.trim().toLowerCase();
  const k=p.filter(w=>box(w)>=3).length,s=p.filter(w=>box(w)>0&&box(w)<3).length;
  const chars=new Set(p.flatMap(w=>[...w.h].filter(c=>/\p{Script=Han}/u.test(c))));
  $('#stats').innerHTML=`<div class="stat"><b>${p.length}</b><span>Сонгосон үг</span></div><div class="stat"><b>${chars.size}</b><span>Давхардаагүй ханз</span></div><div class="stat"><b style="color:var(--jade)">${k}</b><span>Цээжилсэн</span></div><div class="stat"><b>${s}</b><span>Сурч байгаа</span></div>`;
- $('#lb').innerHTML=rows.map(w=>`<tr><td class="h" data-id="${w.id}">${esc(w.h)}<div class="hpy">${esc(w.p)}</div></td><td class="p">${esc(w.p)}</td><td>${esc(w.m)}<div class="lex hz">${hl(w)} <button class="say2" data-say="${esc(w.s)}" aria-label="Өгүүлбэр сонсох">${spkI}</button></div><div class="lexm">${esc(w.sp)} — ${esc(w.sm)}</div></td><td class="n">${w.l}</td><td><span class="dot l${box(w)}" title="Хайрцаг ${box(w)}"></span></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Олдсонгүй</td></tr>';if(lM==='r')radView()}
+ $('#lb').innerHTML=rows.map(w=>`<tr><td class="h" data-id="${w.id}">${esc(w.h)}<div class="hpy">${esc(w.p)}</div></td><td class="p">${esc(w.p)}</td><td>${esc(w.m)}<div class="lex hz">${hl(w)} <button class="say2" data-say="${esc(w.s)}" aria-label="Өгүүлбэр сонсох">${spkI}</button></div><div class="lexm"><span class="py0">${esc(w.sp)} — </span>${esc(w.sm)}</div></td><td class="n">${w.l}</td><td><span class="dot l${box(w)}" title="Хайрцаг ${box(w)}"></span></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Олдсонгүй</td></tr>';if(lM==='r')radView()}
 $('#lq').oninput=list;
 /* ---------- Түлхүүр үсгээр бүлэглэх ---------- */
 const RADG=[["一","一","нэг","一上下不专业东两"],["丨","丨","босоо зураас","个中"],["丶","丶","цэг","为主"],["丿","丿","налуу зураас","久么乐"],["乙","乙 乚","дэгээтэй зураас","也习书买"],["亅","亅","дэгээ","了事"],["二","二","хоёр","井些"],["亠","亠","малгай","京亮"],["人","亻 人","хүн","人什今介仔他以们件休会住体作你便信候做"],["儿","儿","хөл","儿先克"],["入","入","орох","全内"],["八","八 丷","найм","公共关兴典"],["冂","冂","хүрээ","再"],["冖","冖","бүрхүүл","写"],["冫","冫","мөс","决冷凉"],["几","几","ширээ","几"],["凵","凵","ангайсан сав","出"],["刀","刂 刀","хутга","分刚别刮到刷刻前"],["力","力","хүч","力办加动"],["勹","勹","боох","包"],["匕","匕","халбага","北"],["匸","匸","хайрцаг","医"],["十","十","арав","千午半卖博"],["卜","卜","мэргэ","卡"],["厶","厶","өөрийн","去参"],["又","又","баруун гар","友发"],["口","口","ам","口只叫可右号吃合同名后吗吧听告员呢和咖咱响哥哪售唱商啊啡喂喜喝嗓"],["囗","囗","хашаа","回园国图"],["土","土","шороо","圣在地坐块堂堵"],["夂","夂 夊","удаан алхах","冬复夏"],["夕","夕","орой","外多"],["大","大","том","大天太夫头"],["女","女","эмэгтэй","女她好妈妹姐姓婆"],["子","子","хүүхэд","子字季学孩"],["宀","宀","дээвэр","安定宜客家宿寄"],["寸","寸","ширхэг","对寿"],["小","小 ⺌","жижиг","小少尝当"],["尢","尢","доголон","就"],["尸","尸","бие","层展属"],["山","山","уул","岁"],["工","工","ажил","工左巧差"],["巾","巾","алчуур","市师帮常"],["干","干","хуурай","干年"],["幺","幺","бяцхан","乡"],["广","广","налуу дээвэр","床应店府度"],["廾","廾","хоёр гар","开"],["弓","弓","нум","弟张"],["彡","彡","үс, хээ","影"],["彳","彳","алхам","很"],["心","忄 心","зүрх","心忙快怎怕思急恐息您惜想意慢"],["戈","戈","жад","我"],["手","扌 手","гар","手才打找折报拿挂换授"],["攵","攵","цохих","教"],["文","文","бичиг","文"],["斤","斤","сүх","斤新"],["方","方","дөрвөлжин","方旁旅"],["日","日","нар, өдөр","日早时明星春昨是晚暖"],["曰","曰","хэлэх","最电"],["月","月 ⺼","сар, мах","月有朋服期育胡能"],["木","木","мод","机条来杯板果树校样楼"],["欠","欠","ам ангайх","欢歌"],["母","母","эх","每"],["气","气","агаар","气"],["水","氵 水","ус","水汉汽没法泳活海温游滑漂"],["火","灬 火","гал","炎点热然照"],["爪","爫","сарвуу","爱"],["父","父","эцэг","爸"],["片","片","хэлтэрхий","片"],["牛","牛","үхэр","牛物特"],["犬","犭","нохой","狗"],["王","王","хаан, хаш","王现班琴"],["生","生","төрөх","生"],["用","用","хэрэглэх","用"],["田","田","талбай","男"],["疒","疒","өвчин","疼病"],["白","白","цагаан","百的"],["皿","皿","аяга","盒"],["目","目","нүд","看真着睡"],["矢","矢","сум","知短"],["示","礻 示","тахил","礼祝票"],["禾","禾","үр тариа","秋科"],["穴","穴","агуй","空穿"],["竹","⺮","хулс","等"],["米","米","будаа","米糕"],["糸","纟 糸","утас","系累线练绍绒给绿"],["网","网","тор","网"],["羊","羊","хонь","美"],["羽","羽","өд","羽"],["老","老","хөгшин","老"],["耳","耳","чих","聚"],["舌","舌","хэл","舍舒"],["舛","舛","эсрэг хөл","舞"],["色","色","өнгө","色"],["艹","艹","өвс","节英苹茶草药莓"],["虫","虫","хорхой","蛋"],["血","血","цус","血"],["行","行","явах","行街"],["衣","衤 衣","хувцас","衣衫衬裤"],["西","西 覀","баруун, бүрхэх","西要"],["见","见","харах","见览觉"],["言","讠 言","үг, хэл","言认让识词试话诞该语说请课谁谢"],["贝","贝","хясаа, мөнгө","货贵"],["走","走","гүйх","起超"],["足","足","хөл","跟路跳"],["身","身","бие","身"],["车","车","тэрэг","车轻"],["辶","辶","зам, явах","边过迎运近还这进送适道"],["阝","阝","толгод, хот","那都陈院"],["里","里","тосгон","里重量"],["金","钅","төмөр","针钟钢钱铁银错"],["门","门","хаалга","门问间"],["雨","雨","бороо","雨雪零"],["面","面","нүүр","面"],["页","页","толгой","题"],["风","风","салхи","风"],["飞","飞","нисэх","飞"],["食","饣 食","хоол","食饭饺饿馆"],["马","马","морь","马驾验"],["高","高","өндөр","高"],["黑","黑","хар","黑"],["龙","龙","луу","龙"]];
@@ -1082,7 +1086,7 @@ function blNext(){
   el.querySelector('.mi').addEventListener('pointerdown',ev=>{ev.preventDefault();blHit(m)});
   sky.appendChild(el);BL.ms.push(m);blPos(m)});
  BL.pus=[];if(!boss&&BL.qi>=1&&Math.random()<.3)blSpawnPU(T);
- $('#blQ').innerHTML=BL.mode==='listen'?`<span class="bl-qn">${blQn()}</span><button type="button" class="bl-ear" data-act="ear">🔊 Дахин сонсох</button>${BL.cfg.hint?`<small>${esc(w.m)}</small>`:''}`:`<span class="bl-qn">${blQn()}</span><b>${esc(w.m)}</b>${BL.cfg.hint?`<small>${esc(w.p)}</small>`:''}`;
+ $('#blQ').innerHTML=BL.mode==='listen'?`<span class="bl-qn">${blQn()}</span><button type="button" class="bl-ear" data-act="ear">🔊 Дахин сонсох</button>${BL.cfg.hint?`<small>${esc(w.m)}</small>`:''}`:`<span class="bl-qn">${blQn()}</span><b>${esc(w.m)}</b>${BL.cfg.hint?`<small class="py0">${esc(w.p)}</small>`:''}`;
  if(BL.mode==='listen')setTimeout(()=>{if(BL&&BL.w===w&&BL.state==='play')blSay(w)},250);
  $('#blQ').classList.remove('miss');$('#blPg').style.width=(BL.qi/BL.nq*100)+'%';BL.state='play'}
 function blQn(){return BL.isBoss&&BL.boss?'👾 БОСС '+'💜'.repeat(Math.max(0,BL.boss.hp))+'🖤'.repeat(BL.boss.max-Math.max(0,BL.boss.hp)):(BL.qi+1)+'/'+BL.nq}
@@ -1122,7 +1126,7 @@ function blHit(m){
   BS.boom();BS.good();blBurst(cx,cy,'#ffd86b');if(BL.mode!=='listen')blSay(BL.w);
   if(BL.isBoss&&BL.boss){BL.boss.hp--;if(BL.boss.hp<=0){BL.bosses++;BL.score+=50;BS.combo();blFx('bl-pop',Math.max(8,cx-70),cy-64,'👾 Босс ялагдлаа! +50')}}
   if(BL.streak%5===0){BS.combo();blCombo(BL.streak)}
-  $('#blQ').classList.add('miss');$('#blQ').innerHTML=`<span class="bl-qn">${blQn()}</span><small>Зөв!</small><b>${esc(blCore(BL.w.h))}</b><small>${esc(BL.w.p)} · ${esc(BL.w.m)}</small>`;
+  $('#blQ').classList.add('miss');$('#blQ').innerHTML=`<span class="bl-qn">${blQn()}</span><small>Зөв!</small><b>${esc(blCore(BL.w.h))}</b><small><span class="py0">${esc(BL.w.p)} · </span>${esc(BL.w.m)}</small>`;
   BL.ms.forEach(o=>{if(o!==m&&!o.dead){o.dead=true;o.el.firstChild.classList.add('away')}});BL.pus.forEach(q=>{q.dead=true;q.el.remove()});
   blUI();setTimeout(blNext,700)}
  else{m.el.firstChild.classList.add('bad');BL.lives--;BL.streak=0;if(!BL.tried){BL.tried=true;BL.miss.push(BL.w)}
@@ -1131,7 +1135,7 @@ function blHit(m){
 function blMiss(m){
  BL.state='wait';BL.lives--;BL.streak=0;if(!BL.tried){BL.tried=true;BL.miss.push(BL.w)}
  m.el.firstChild.classList.add('right');$('#blQ').classList.add('miss');
- $('#blQ').innerHTML=`<span class="bl-qn">${blQn()}</span><small>Зөв хариулт</small><b>${esc(blCore(BL.w.h))}</b><small>${esc(BL.w.p)} · ${esc(BL.w.m)}</small>`;
+ $('#blQ').innerHTML=`<span class="bl-qn">${blQn()}</span><small>Зөв хариулт</small><b>${esc(blCore(BL.w.h))}</b><small><span class="py0">${esc(BL.w.p)} · </span>${esc(BL.w.m)}</small>`;
  BS.miss();blShake();const b=$('#bl');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');blUI();
  setTimeout(()=>{if(BL)BL.lives<=0?blEnd():blNext()},1500)}
 function blEnd(){
@@ -1149,7 +1153,7 @@ function blEnd(){
   ${rec&&BL.score>0?'<p class="bl-rec">🎉 Шинэ рекорд!</p>':''}
   <div class="bl-res"><div><b>${BL.score}</b><span>Оноо</span></div><div><b>${BL.ok}/${ans}</b><span>Зөв</span></div><div><b>${BL.best}</b><span>Урт цуваа</span></div><div><b>+${xp}</b><span>XP</span></div></div>
   ${BL.bosses?`<p class="bl-note">👾 Босс ялсан: ${BL.bosses}</p>`:''}${ext?`<p class="bl-note">🔥 Өдрийн цуваа ${G.streak} боллоо!</p>`:''}${goal?'<p class="bl-note">Өнөөдрийн зорилго биеллээ!</p>':''}
-  ${miss.length?`<div class="bl-l">Дахин давтах үгс</div><div class="bl-ms">${miss.map(w=>`<div><b>${esc(blCore(w.h))}</b> <i>${esc(w.p)}</i> — ${esc(w.m)}</div>`).join('')}</div>`:''}
+  ${miss.length?`<div class="bl-l">Дахин давтах үгс</div><div class="bl-ms">${miss.map(w=>`<div><b>${esc(blCore(w.h))}</b> <i class="py0">${esc(w.p)} — </i>${esc(w.m)}</div>`).join('')}</div>`:''}
   ${missAll.length?`<button class="bl-go" data-act="rev">🔁 Андуурсан ${missAll.length} үгээр давтах</button><button class="bl-ghost" data-act="go">Дахин тоглох</button>`:'<button class="bl-go" data-act="go">Дахин тоглох</button>'}<button class="bl-ghost" data-act="setup">Тохиргоо</button><button class="bl-ghost" data-act="close">Гарах</button></div>`}
 $('#bl').onclick=e=>{
  const c=e.target.closest('#blCh [data-l]');if(c){blPref.l=+c.dataset.l;$('#blCh').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===c));return}
@@ -1606,7 +1610,7 @@ function hkAns(q){if(q.type==='pic')return hkLt(q.ans)+' '+hkEs(q.pics[q.ans]);i
 function hkEnd(){const S=hkS;if(!S)return;clearInterval(S.iv);S.tok++;try{speechSynthesis.cancel()}catch(e){}
  const T=HKT[S.lv],r=hkScore(S),pass=r.T>=T.pass;hkSave({lv:S.lv,at:Date.now(),L:r.L,R:r.R,W:r.W,T:r.T});
  const wrong=S.qs.filter(q=>q.user!==q.ans),cnt={};wrong.forEach(q=>{const seen=new Set();(q.src||[]).forEach(s=>hkWords(s).forEach(w=>{if(!hkStop2.has(w)&&!seen.has(w)&&hkW(w)){seen.add(w);cnt[w]=(cnt[w]||0)+1}}))});
- const wl=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,14).map(h=>{const w=hkW(h);return `<div class="hkwd"><span class="hz">${esc(h)}</span><span>${esc(w.p)}</span><small>${esc(w.m)}</small></div>`}).join('');
+ const wl=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,14).map(h=>{const w=hkW(h);return `<div class="hkwd"><span class="hz">${esc(h)}</span><span class="py0">${esc(w.p)}</span><small>${esc(w.m)}</small></div>`}).join('');
  const rv=wrong.slice(0,40).map(q=>{const body=q.type==='rad'?hkMask(q):q.type==='wc'?hkWcHtml(q).replace(/<input[^>]*>/,`<b class="hkb">＿</b>`):q.type==='opt'&&q.stem?`${hkRb(q.stem)}<div class="hkstar">★ ${hkRb(q.qs)}</div>`:q.stem?hkRb(q.stem):(q.src||[]).slice(0,4).map(hkRb).join('<br>');return `<div class="hkrv"><span class="hkn">${q.n}</span><div>${body}<div class="hkrv2">Зөв хариулт: <b>${hkAns(q)}</b>${q.user===null?' · хариулаагүй':''}</div></div></div>`}).join('');
  hkS=null;
  const box=(t,s,c,n)=>`<div><span>${t}</span><b>${s}</b><small>${c}/${n} зөв</small></div>`;
@@ -1663,7 +1667,7 @@ function rcRender(){if(!rcS)return;const s=rcS,box_=$('#rcB');
   :`<div style="margin:6px 0"><button class="spk" data-rcsay="1" aria-label="Сонсох">${spkI}</button></div><div class="meta">Сонсоод утгыг ол</div>`;
  const opts=q.ch.map((c,i)=>{let cls='opt'+(q.key==='h'?' hzo':'');if(done){if(c===w)cls+=' ok';else if(c===s.sel)cls+=' bad'}
   return `<button class="${cls}" data-rco="${i}"${done?' disabled':''}>${esc(c[q.key])}</button>`}).join('');
- const info=done?`<div class="info" style="margin-top:10px"><span class="py" style="font-size:20px">${esc(w.p)}</span> · <b>${esc(w.h)}</b> — ${esc(w.m)}</div><div style="text-align:left">${exHTML(w)}</div>`:'';
+ const info=done?`<div class="info" style="margin-top:10px"><span class="py" style="font-size:20px">${esc(w.p)} · </span><b>${esc(w.h)}</b> — ${esc(w.m)}</div><div style="text-align:left">${exHTML(w)}</div>`:'';
  box_.innerHTML=`<div class="top" style="justify-content:space-between"><b>🔔 Сануулга</b><span class="score">${s.i+1} / ${s.Q.length}</span><button class="b ghost" id="rcX" aria-label="Хаах">✕</button></div>
  <div class="bar" style="margin:6px 0 12px"><i style="width:${Math.round(s.i/s.Q.length*100)}%"></i></div>
  <div class="card q"><div>${ask}</div><div class="opts">${opts}</div>${info}
@@ -1678,7 +1682,7 @@ function rcResult(){const s=rcS,n=s.Q.length,p=s.ok/n;
  const miss=[...new Map(s.miss.map(w=>[w.id,w])).values()];
  $('#rcB').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:54px;line-height:1.1">${p>=.9?'🏆':p>=.6?'👏':'💪'}</div>
  <h2 style="margin:6px 0">${s.ok} / ${n}</h2><p class="meta">${p>=.9?'Гайхалтай! Бүгдийг сайн санаж байна.':p>=.6?'Сайн байна. Алдсан үгсээ дахин давтъя.':'Зүгээр, давтах тусам тогтоно. Алдсан үгсээ тоглоомоор давтъя.'}</p>
- ${miss.length?`<ul class="rcm">${miss.map(w=>`<li><span class="hz">${esc(w.h)}</span> <span class="py">${esc(w.p)}</span> — ${esc(w.m)}</li>`).join('')}</ul>`:''}
+ ${miss.length?`<ul class="rcm">${miss.map(w=>`<li><span class="hz">${esc(w.h)}</span> <span class="py">${esc(w.p)} — </span>${esc(w.m)}</li>`).join('')}</ul>`:''}
  <div class="btns" style="margin-top:14px"><button class="b jade" id="rcG">🎮 ${miss.length?'Алдсан үгсээр тоглох':'Тоглоом тоглох'}</button><button class="b" id="rcAg">🔁 Дахин шалгах</button><button class="b ghost" id="rcX">Хаах</button></div></div>`;
  s.gameWs=miss.length?miss:s.ws}
 function rcGame(){const ws=(rcS&&rcS.gameWs)||[];rcClose();if(ws.length<1)return;try{blOpen();blStart(ws.slice())}catch(e){rcToast('Тоглоом эхлэхэд алдаа гарлаа')}}
@@ -1723,6 +1727,12 @@ $i('instGo').onclick=go;$i('instTop').onclick=go;
 $i('instX').onclick=()=>{$i('inst').hidden=true;try{localStorage.setItem('hanzInstX',Date.now())}catch(e){}};
 })();
 </script>
+<script>(function(){var K='hanzPy',b=document.getElementById('pyB'),r=document.documentElement;
+function on(){try{return localStorage.getItem(K)!=='0'}catch(e){return true}}
+function ap(v){r.classList.toggle('nopy',!v);if(b){b.classList.toggle('off',!v);b.setAttribute('aria-pressed',v?'true':'false')}}
+ap(on());
+if(b)b.addEventListener('click',function(){var v=!on();try{localStorage.setItem(K,v?'1':'0')}catch(e){}ap(v)});
+})();</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
 </html>
