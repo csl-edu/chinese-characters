@@ -350,6 +350,7 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .pyb{flex:none;margin-left:auto;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 20px var(--fh,inherit);line-height:1;cursor:pointer;display:grid;place-items:center;position:relative}.pyb:active{transform:scale(.94)}.pyb+.menub{margin-left:0}
 .pyb.off{color:var(--mute)}.pyb.off::after{content:"";position:absolute;left:9px;right:9px;top:50%;height:2px;background:var(--red);transform:rotate(-35deg);border-radius:1px}
 html.nopy .py,html.nopy .py0,html.nopy .exp,html.nopy td.p,html.nopy th.pyh,html.nopy .hpy,html.nopy .ltab .hpy,html.nopy .rgw .p{display:none!important}
+.lvbar{margin:14px 0 0}.lvbar button{display:inline-flex;align-items:center;gap:6px}
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -357,7 +358,7 @@ html.nopy .py,html.nopy .py0,html.nopy .exp,html.nopy td.p,html.nopy th.pyh,html
 <noscript><p style="padding:20px">Ханз цээжлэх — хятад хэлний 550 үг, ханз, дуудлага, дасгалыг монголоор. Ажиллуулахын тулд JavaScript асаана уу.</p></noscript>
 <header>
  <div class="seal hz" id="seal" role="button" tabindex="0" aria-label="Миний мэдээлэл">字</div>
- <div class="htx"><h1>Ханз цээжлэх</h1><p class="sub">Хятад хэлний анхан шат · 17 хичээл · <span id="total"></span> үг</p></div>
+ <div class="htx"><h1>Ханз цээжлэх</h1><p class="sub">Хятад хэлний анхан шат · 31 хичээл · <span id="total"></span> үг</p></div>
  <button class="pyb" id="pyB" type="button" aria-pressed="true" aria-label="Пиньин асаах/унтраах" title="Пиньин асаах/унтраах">拼</button>
  <button class="menub" id="menuB" aria-label="Цэс" aria-expanded="false" hidden>☰</button>
 </header>
@@ -376,6 +377,7 @@ html.nopy .py,html.nopy .py0,html.nopy .exp,html.nopy td.p,html.nopy th.pyh,html
  <div class="help" id="instHelp" hidden></div>
 </div>
 <main>
+ <div class="seg lvbar" id="lvbar" role="group" aria-label="HSK түвшин"></div>
  <div class="row chips" id="chips" aria-label="Хичээл сонгох" style="display:none"></div>
  <div class="row tabs" role="tablist">
   <button class="tab on" data-t="path"><span class="ti">🗺️</span>Зам</button>
@@ -523,7 +525,7 @@ html.nopy .py,html.nopy .py0,html.nopy .exp,html.nopy td.p,html.nopy th.pyh,html
  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="bT">
   <button class="mx" id="bClose" aria-label="Хаах">×</button>
   <h2 id="bT">Эрх авах</h2>
-  <p>1-р хичээл үнэгүй. 2–17-р хичээлийн <b id="bCount"></b> сонгосон хугацаанд нээгдэнэ.</p>
+  <p>1-р хичээл үнэгүй. 2–31-р хичээлийн <b id="bCount"></b> сонгосон хугацаанд нээгдэнэ.</p>
   <div class="plans" id="bPlans"></div>
   <p class="small" id="bNow"></p>
   <ol class="steps">
@@ -541,7 +543,8 @@ html.nopy .py,html.nopy .py0,html.nopy .exp,html.nopy td.p,html.nopy th.pyh,html
 {
 const CFG=window.HANZ_CONFIG||{};
 const FREE=[1];
-const LOCKED_NW=670,LOCKED_ND=501,LN=17,LA=Array.from({length:LN},(_,i)=>i+1);
+const LOCKED_NW=1084,LOCKED_ND=915,LN=31,LVS=[[1,17,'HSK 1–2'],[18,31,'HSK 3']];let LV=0;try{LV=Math.max(0,Math.min(LVS.length-1,+localStorage.getItem('hanzLv')||0))}catch(e){}
+let LA=[];const setLA=()=>{LA=[];for(let n=LVS[LV][0];n<=LVS[LV][1];n++)LA.push(n)};setLA();
 let W=[],DR=[],UNL=false;
 function addData(d){
  d.words.forEach(r=>W.push({id:W.length,h:r[0],p:r[1],t:r[2],m:r[3],l:r[4],s:r[5],sp:r[6],sm:r[7]}));
@@ -570,7 +573,9 @@ const spkI='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="
 const exHTML=w=>`<div class="ex"><div class="row" style="gap:10px;flex-wrap:nowrap"><div class="exs hz">${hl(w)}</div><button class="spk sm" data-say="${esc(w.s)}" aria-label="Өгүүлбэр сонсох">${spkI}</button></div><div class="exp">${esc(w.sp)}</div><div class="exm">${esc(w.sm)}</div></div>`;
 const lockI='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const openL=()=>LA.filter(isOpen);
-function chips(){
+function lvBar(){const el=$('#lvbar');if(!el)return;
+ el.innerHTML=LVS.map((v,i)=>{const op=UNL||FREE.some(n=>n>=v[0]&&n<=v[1]);return `<button class="${i===LV?'on':''}" data-lv="${i}">${v[2]}${op?'':' '+lockI}</button>`}).join('')}
+function chips(){lvBar();
  $('#total').textContent=UNL?W.length:W.length+LOCKED_NW;
  const c=LA.map(n=>{if(!isOpen(n))return `<button class="chip lock" data-l="${n}" aria-label="${n}-р хичээл түгжээтэй">${n} ${lockI}</button>`;
   const ws=W.filter(w=>w.l===n),k=ws.filter(w=>box(w)>=3).length;
@@ -579,10 +584,13 @@ function chips(){
  $('#chips').innerHTML=`<button class="chip${all?' on':''}" data-l="all">Бүгд</button>`+c;
  
 }
-function refresh(){try{if($('#exam').classList.contains('on')&&!hkS)hkHome()}catch(e){}S.sel=S.sel.filter(isOpen);if(!S.sel.length)S.sel=[1];chips();cQ=[];newCard();qNew();wNew();dOpts();list();pRender();try{duInvWatch()}catch(e){}if(!du&&$('#duel').classList.contains('on'))duLobby()}
+function refresh(){try{if($('#exam').classList.contains('on')&&!hkS)hkHome()}catch(e){}if(!(UNL||FREE.some(n=>n>=LVS[LV][0]&&n<=LVS[LV][1]))){LV=0;setLA()}S.sel=S.sel.filter(n=>isOpen(n)&&LA.includes(n));if(!S.sel.length)S.sel=[LA.find(isOpen)||LA[0]];chips();cQ=[];newCard();qNew();wNew();dOpts();list();pRender();try{duInvWatch()}catch(e){}if(!du&&$('#duel').classList.contains('on'))duLobby()}
+$('#lvbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.lv;if(i===LV)return;
+ if(!(UNL||FREE.some(n=>n>=LVS[i][0]&&n<=LVS[i][1]))){openBuyOrAuth();return}
+ LV=i;try{localStorage.setItem('hanzLv',LV)}catch(e){}setLA();S.sel=[LA.find(isOpen)||LA[0]];save();refresh();const t=document.querySelector('.tab.on');if(t&&t.dataset.t==='path')pRender()};
 $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.l;
  if(v!=='all'&&!isOpen(+v)){openBuyOrAuth();return}
- if(v==='all'){const o=openL();S.sel=o.every(n=>S.sel.includes(n))?[1]:o}
+ if(v==='all'){const o=openL();S.sel=o.every(n=>S.sel.includes(n))?[o[0]||LA[0]]:o}
  else{const n=+v;S.sel=S.sel.includes(n)?S.sel.filter(x=>x!==n):[...S.sel,n];if(!S.sel.length)S.sel=[n]}
  save();chips();cQ=[];newCard();qNew();wNew();list()};
 
@@ -667,7 +675,7 @@ S.dr=S.dr||{};let dI=0,dAns=[],dBank=[],dDone=false;
 const dList=()=>DR.filter(d=>d.l===+$('#dLes').value);
 function dOpts(){const v=+$('#dLes').value||Math.min(...S.sel);
  $('#dLes').innerHTML=LA.map(n=>`<option value="${n}">${n}-р хичээл${isOpen(n)?'':' (түгжээтэй)'}</option>`).join('');
- $('#dLes').value=isOpen(v)?v:1;dI=0;dNew()}
+ $('#dLes').value=isOpen(v)&&LA.includes(v)?v:(LA.find(isOpen)||LA[0]);dI=0;dNew()}
 $('#dLes').innerHTML='<option value="1">1-р хичээл</option>';$('#dLes').value=1;
 function dNew(){const L=dList();if(dI>=L.length)dI=0;const d=L[dI];dDone=false;
  dAns=[];dBank=shuffle(d.tk.map((w,i)=>({w,i})).filter(x=>!PUN.test(x.w)));
@@ -737,7 +745,7 @@ async function gLoad(u){
   if(!r||r.xp!==G.xp||JSON.stringify(r.done||{})!==JSON.stringify(G.done))gPush()}catch(e){console.log(e)}}
 
 function pNodes(){const L=[];
- for(let n=1;n<=LN;n++){
+ for(const n of LA){
   if(!isOpen(n)){L.push({n,lock:true,nodes:[]});continue}
   const ws=W.filter(w=>w.l===n);if(!ws.length){L.push({n,lock:true,nodes:[]});continue}
   const k=Math.ceil(ws.length/7),sz=Math.ceil(ws.length/k),nodes=[];
@@ -941,7 +949,7 @@ $('#pMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.data
 function showPanel(t){const id=t==='prac'?pSub:t;
  document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id===id));
  $('#pMode').style.display=t==='prac'?'':'none';
- $('#chips').style.display=t==='path'||t==='exam'?'none':'';if(id==='exam')hkShow();else if(hkS)hkStop();if(t==='path')pRender();if(id==='list')list();if(id==='duel'&&!du)duLobby();if(id==='write')requestAnimationFrame(fit)}
+ $('#chips').style.display=t==='path'||t==='exam'?'none':'';$('#lvbar').style.display=t==='exam'?'none':'';if(id==='exam')hkShow();else if(hkS)hkStop();if(t==='path')pRender();if(id==='list')list();if(id==='duel'&&!du)duLobby();if(id==='write')requestAnimationFrame(fit)}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));showPanel(b.dataset.t)};
 $('#pMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;pSub=b.dataset.p;try{localStorage.setItem('hanzPSub',pSub)}catch(e){}
